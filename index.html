@@ -728,8 +728,13 @@
       </div>
       <div class="menu-card-item" onclick="openAdminCardSection('rekap')">
         <div class="menu-card-icon">📊</div>
-        <div class="menu-card-title">Rekap & Raport</div>
-        <div class="menu-card-desc">Cetak rekap nilai & raport A4 ber-QR</div>
+        <div class="menu-card-title">Rekap Nilai per Mapel</div>
+        <div class="menu-card-desc">Pantau, ekspor & cetak rekap nilai A4</div>
+      </div>
+      <div class="menu-card-item" onclick="openAdminCardSection('raport')">
+        <div class="menu-card-icon">🎓</div>
+        <div class="menu-card-title">Raport Semua Mapel</div>
+        <div class="menu-card-desc">Cetak raport kelas A4 bervalidasi QR</div>
       </div>
       <div class="menu-card-item" onclick="openAdminCardSection('sheets')">
         <div class="menu-card-icon">🔗</div>
@@ -860,17 +865,16 @@
       <div id="adminTabRekap" class="hidden">
         <div class="print-only-header" id="adminRekapPrintHeader">
           <h2>MI NU SALAFIYAH GONDOHARUM</h2>
-          <p id="adminRekapPrintSubtitle">LAPORAN REKAPITULASI NILAI & RAPORT MURID</p>
+          <p id="adminRekapPrintSubtitle">LAPORAN REKAPITULASI NILAI EVALUASI MURID</p>
         </div>
         <div class="form-grid no-print">
-          <div class="form-group"><label>Pilih Kelas</label><select id="adminRekapKelas" onchange="renderAdminRekapAndRaport()"></select></div>
-          <div class="form-group"><label>Filter Mapel Rekap</label><select id="adminRekapMapel" onchange="renderAdminRekapAndRaport()"></select></div>
+          <div class="form-group"><label>Pilih Kelas</label><select id="adminRekapKelas" onchange="renderAdminRekapTable()"></select></div>
+          <div class="form-group"><label>Filter Mata Pelajaran</label><select id="adminRekapMapel" onchange="renderAdminRekapTable()"></select></div>
           <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
-            <button class="btn btn-secondary" onclick="exportRekapExcel()">📤 Ekspor Rekap</button>
-            <button class="btn btn-primary" onclick="printWithValidation('ADMIN_REKAP')">🖨️ Cetak / Simpan PDF (A4)</button>
+            <button class="btn btn-secondary" style="flex:1;" onclick="exportRekapExcel()">📤 Ekspor Excel</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="printWithValidation('ADMIN_REKAP')">🖨️ Cetak / PDF (A4)</button>
           </div>
         </div>
-        <h4 style="font-weight:900; color:var(--primary-dark); margin-top:10px;">Rekap Nilai</h4>
         <div class="table-wrap">
           <table class="data-table">
             <colgroup>
@@ -886,14 +890,29 @@
             <tbody id="adminRekapTableBody"></tbody>
           </table>
         </div>
-        <h4 id="adminRaportSectionHeading" style="font-weight:900; color:var(--primary-dark); margin-top:18px;">Raport Semua Mapel</h4>
+        <div id="adminRekapPrintSignature" class="print-signature-area"></div>
+      </div>
+
+      <div id="adminTabRaport" class="hidden">
+        <div class="print-only-header" id="adminRaportPrintHeader">
+          <h2>MI NU SALAFIYAH GONDOHARUM</h2>
+          <p id="adminRaportPrintSubtitle">DAFTAR NILAI RAPORT LATIHAN SEMUA MATA PELAJARAN</p>
+        </div>
+        <div class="form-grid no-print">
+          <div class="form-group"><label>Pilih Kelas Raport</label><select id="adminRaportKelas" onchange="renderAdminRaportTable()"></select></div>
+          <div class="form-group"><label>Filter Mata Pelajaran</label><select id="adminRaportMapel" onchange="renderAdminRaportTable()"></select></div>
+          <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="btn btn-secondary" style="flex:1;" onclick="exportRaportExcel('ADMIN')">📤 Ekspor Excel</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="printWithValidation('ADMIN_RAPORT')">🖨️ Cetak / PDF (A4)</button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead id="adminRaportThead"></thead>
             <tbody id="adminRaportTableBody"></tbody>
           </table>
         </div>
-        <div id="adminRekapPrintSignature" class="print-signature-area"></div>
+        <div id="adminRaportPrintSignature" class="print-signature-area"></div>
       </div>
 
       <div id="adminTabSheets" class="hidden">
@@ -1042,7 +1061,8 @@
       loadAdminStaffTable();
       renderAdminStudentTable();
       renderAdminSoalTable();
-      renderAdminRekapAndRaport();
+      renderAdminRekapTable();
+      renderAdminRaportTable();
     }
   }
 
@@ -1768,6 +1788,8 @@
     fill("adminFilterSoalMapel", allMapels, "", true);
     fill("adminRekapKelas", ALL_CLASSES, "Kelas ", true);
     fill("adminRekapMapel", allMapels, "", true);
+    fill("adminRaportKelas", ALL_CLASSES, "Kelas ", false);
+    fill("adminRaportMapel", allMapels, "", true);
   }
 
   function backToAdminMenuCards() {
@@ -1784,14 +1806,15 @@
       staff: "👥 Kelola Akun Guru & Admin",
       siswa: "👨‍🎓 Kelola Data Siswa Semua Kelas",
       soal: "📝 Kelola Bank Soal Madrasah",
-      rekap: "📊 Rekap Nilai & Raport Semua Mapel",
+      rekap: "📊 Rekap Nilai per Mata Pelajaran",
+      raport: "🎓 Raport Nilai Semua Mata Pelajaran",
       sheets: "🔗 Koneksi Database Google Sheets"
     };
     document.getElementById("adminMenuCards").classList.add("hidden");
     document.getElementById("adminContentArea").classList.remove("hidden");
     document.getElementById("adminActiveSectionTitle").textContent = titles[tab] || "Menu Admin";
 
-    ["mapel", "sumatif", "staff", "siswa", "soal", "rekap", "sheets"].forEach(t => {
+    ["mapel", "sumatif", "staff", "siswa", "soal", "rekap", "raport", "sheets"].forEach(t => {
       document.getElementById("adminTab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.add("hidden");
     });
     document.getElementById("adminTab" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove("hidden");
@@ -1801,7 +1824,8 @@
     if (tab === "staff") loadAdminStaffTable();
     if (tab === "siswa") renderAdminStudentTable();
     if (tab === "soal") renderAdminSoalTable();
-    if (tab === "rekap") renderAdminRekapAndRaport();
+    if (tab === "rekap") renderAdminRekapTable();
+    if (tab === "raport") renderAdminRaportTable();
     if (tab === "sheets") document.getElementById("adminGasUrlInput").value = GAS_WEB_APP_URL;
   }
 
@@ -1966,30 +1990,28 @@
     renderSoalRows("adminSoalTableBody", filtered, "ADMIN");
   }
 
-  function renderAdminRekapAndRaport() {
+  function renderAdminRekapTable() {
     if (!currentSession || currentSession.role !== "Admin") return;
     const kSel = document.getElementById("adminRekapKelas").value;
     const mSel = document.getElementById("adminRekapMapel").value;
     const filtered = rekapNilaiData.filter(r =>
       (kSel === "ALL" || String(r.Kelas).trim() === kSel) &&
-      (mSel === "ALL" || String(r.Mapel).trim() === mSel)
+      (mSel === "ALL" || String(r.Mapel).trim().toLowerCase() === mSel.toLowerCase())
     );
     const tbody = document.getElementById("adminRekapTableBody");
     tbody.innerHTML = "";
     filtered.forEach(r => {
       tbody.innerHTML += `<tr><td>${r.Timestamp}</td><td style="text-align:center;">Kelas ${r.Kelas}</td><td><strong>${r.Nama_Siswa}</strong></td><td>${r.Mapel}</td><td>${r.Bab}</td><td style="text-align:center;">${r.Benar}/${r.Total_Soal}</td><td style="text-align:center;"><strong>${r.Nilai}</strong></td></tr>`;
     });
+  }
 
-    const raportKelas = kSel === "ALL" ? "1" : kSel;
+  function renderAdminRaportTable() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const kelas = document.getElementById("adminRaportKelas").value;
+    const mSel = document.getElementById("adminRaportMapel").value;
     const allMapels = getAllAvailableMapels();
-    const targetMapels = mSel === "ALL" ? allMapels : [mSel];
-
-    const headingEl = document.getElementById("adminRaportSectionHeading");
-    if (headingEl) {
-      headingEl.textContent = mSel === "ALL" ? "Raport Semua Mapel" : `Raport Mata Pelajaran: ${mSel}`;
-    }
-
-    buildRaportTable("adminRaportThead", "adminRaportTableBody", raportKelas, targetMapels, targetMapels);
+    const targetMapels = (!mSel || mSel === "ALL") ? allMapels : allMapels.filter(m => m.toLowerCase() === mSel.toLowerCase());
+    buildRaportTable("adminRaportThead", "adminRaportTableBody", kelas, allMapels, targetMapels);
   }
 
   async function saveGasUrl() {
@@ -2092,14 +2114,22 @@
       document.getElementById("guruRaportPrintSubtitle").textContent = `RAPORT HASIL BELAJAR ${mapelLabel} - KELAS ${k}`;
       renderValidationQrSignature("guruRaportPrintSignature", k, `Raport ${mapelLabel} Kelas ${k}`);
     } else if (mode === "ADMIN_REKAP") {
-      renderAdminRekapAndRaport();
+      renderAdminRekapTable();
       const k = document.getElementById("adminRekapKelas").value;
       const m = document.getElementById("adminRekapMapel").value;
       const kelasLabel = k === "ALL" ? "1" : k;
       const mapelLabel = m === "ALL" ? "SEMUA MATA PELAJARAN" : `MATA PELAJARAN ${m.toUpperCase()}`;
       document.getElementById("adminRekapPrintSubtitle").textContent =
-        `REKAPITULASI NILAI & RAPORT - KELAS ${k === "ALL" ? "SEMUA KELAS" : k} • ${mapelLabel}`;
-      renderValidationQrSignature("adminRekapPrintSignature", kelasLabel, `Laporan Nilai & Raport Kelas ${kelasLabel} (${mapelLabel})`);
+        `REKAPITULASI NILAI EVALUASI - KELAS ${k === "ALL" ? "SEMUA KELAS" : k} • ${mapelLabel}`;
+      renderValidationQrSignature("adminRekapPrintSignature", kelasLabel, `Rekap Nilai Kelas ${kelasLabel} (${mapelLabel})`);
+    } else if (mode === "ADMIN_RAPORT") {
+      renderAdminRaportTable();
+      const k = document.getElementById("adminRaportKelas").value;
+      const m = document.getElementById("adminRaportMapel").value;
+      const mapelLabel = (!m || m === "ALL") ? "SEMUA MATA PELAJARAN" : `MATA PELAJARAN ${m.toUpperCase()}`;
+      document.getElementById("adminRaportPrintSubtitle").textContent =
+        `RAPORT HASIL BELAJAR ${mapelLabel} - KELAS ${k}`;
+      renderValidationQrSignature("adminRaportPrintSignature", k, `Raport ${mapelLabel} Kelas ${k}`);
     }
 
     setTimeout(() => {
@@ -2318,7 +2348,7 @@
   function exportRaportExcel(callerRole) {
     const targetTable = callerRole === "GURU"
       ? document.querySelector("#guruTabRaport table")
-      : document.querySelector("#adminTabRekap table:last-of-type");
+      : document.querySelector("#adminTabRaport table");
     const wb = XLSX.utils.table_to_book(targetTable, { sheet: "RaportKelas" });
     XLSX.writeFile(wb, "Raport_Kelas.xlsx");
   }
