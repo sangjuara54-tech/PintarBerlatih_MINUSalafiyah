@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PintarBerlatih MI NU Salafiyah Pro - Dashboard Terpisah Siswa, Guru & Admin</title>
+  <title>Pintar Belajar Pro - MI NU Salafiyah</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
   <style>
     @font-face {
@@ -43,7 +44,7 @@
       background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #fef9c3 100%);
       min-height: 100vh;
       color: var(--text);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -54,35 +55,49 @@
     .app-header {
       background: linear-gradient(135deg, var(--primary) 0%, #0284c7 100%);
       color: white;
-      padding: 18px 22px;
+      padding: 16px 20px;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 18px;
     }
 
-    .brand h1 { font-size: 1.35rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
-    .brand p { font-size: 0.86rem; opacity: 0.92; margin-top: 2px; }
+    .brand {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand h1 {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(1.3rem, 5.2vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand p {
+      font-size: clamp(0.76rem, 2.7vw, 0.9rem);
+      opacity: 0.95;
+      margin-top: 3px;
+      font-weight: 700;
+    }
 
     .sync-pill {
       background: rgba(255,255,255,0.2);
       padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
-    }
-
-    .role-badge-header {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 900;
-      background: #0f172a;
-      color: #fef08a;
     }
 
     .btn {
@@ -111,22 +126,71 @@
 
     .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
     .role-tab {
-      padding: 15px 10px; border-radius: 14px; border: 2px solid var(--border);
-      background: #f8fafc; font-weight: 900; font-size: 1rem; cursor: pointer; text-align: center;
+      padding: 14px 8px; border-radius: 14px; border: 2px solid var(--border);
+      background: #f8fafc; font-weight: 900; font-size: 0.98rem; cursor: pointer; text-align: center;
       transition: all 0.18s ease;
     }
     .role-tab:hover { border-color: var(--primary); }
     .role-tab.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25); }
 
-    .sub-nav {
-      display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 12px; margin-bottom: 18px;
+    /* MENU KARTU BERJEJER UNTUK DASHBOARD GURU & ADMIN */
+    .menu-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
     }
-    .sub-nav-btn {
-      padding: 8px 14px; border-radius: 10px; border: none; background: #f1f5f9;
-      font-weight: 800; font-size: 0.85rem; cursor: pointer; color: var(--muted);
+
+    .menu-card-item {
+      background: linear-gradient(145deg, #ffffff 0%, #f0fdfa 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
     }
-    .sub-nav-btn.active { background: var(--primary-light); color: var(--primary-dark); }
+
+    .menu-card-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(13, 148, 136, 0.15);
+      background: linear-gradient(145deg, #f0fdfa 0%, #ccfbf1 100%);
+    }
+
+    .menu-card-icon {
+      font-size: 2.3rem;
+      line-height: 1;
+    }
+
+    .menu-card-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .menu-card-desc {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .section-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+    }
 
     .form-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -214,15 +278,111 @@
     table.data-table th, table.data-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: middle; }
     table.data-table th { background: #f1f5f9; font-weight: 800; white-space: nowrap; }
 
+    /* AREA KHUSUS CETAK A4 & QR PENGESAHAN */
+    .print-only-header { display: none; }
+    .print-signature-area {
+      display: none;
+    }
+
+    .qr-sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .qr-sign-box {
+      text-align: center;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .qr-code-holder {
+      width: 86px;
+      height: 86px;
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+      padding: 4px;
+      background: #ffffff;
+    }
+
     .hidden { display: none !important; }
     .footer-credit { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: auto; padding: 12px 0; font-weight: 700; }
 
     @media print {
-      @page { size: A4 landscape; margin: 10mm; }
-      body { background: white !important; padding: 0 !important; }
-      .app-header, .no-print, .sub-nav, .footer-credit { display: none !important; }
-      .container { max-width: 100% !important; }
-      .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+      body {
+        background: white !important;
+        padding: 0 !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .app-header, .no-print, .section-topbar, .footer-credit, .menu-cards-grid, .student-welcome-banner {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-only-header {
+        display: block !important;
+        text-align: center;
+        border-bottom: 3px double #000;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .print-only-header h2 {
+        font-size: 14pt;
+        font-weight: 900;
+        margin-bottom: 2px;
+      }
+      .print-only-header p {
+        font-size: 9.5pt;
+        font-weight: 700;
+      }
+      .table-wrap {
+        overflow: visible !important;
+      }
+      table.data-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        font-size: 8.5pt !important;
+      }
+      table.data-table th, table.data-table td {
+        border: 1px solid #334155 !important;
+        padding: 5px 6px !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        white-space: normal !important;
+      }
+      table.data-table th {
+        background-color: #e2e8f0 !important;
+        color: #000 !important;
+        text-align: center !important;
+      }
+      .print-signature-area {
+        display: block !important;
+        margin-top: 18px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -231,24 +391,18 @@
 <div class="container">
   <header class="app-header">
     <div class="brand">
-      <h1>📚 PintarBerlatih MI NU Salafiyah</h1>
-      <p>Dashboard Terpisah Siswa, Guru & Admin • Terhubung Google Sheets</p>
+      <h1>🌟 Pintar Belajar Pro</h1>
+      <p>Teman Setia Latihan Mandiri Murid MI NU Salafiyah</p>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-      <span class="role-badge-header" id="activeRoleBadge">Portal Masuk</span>
       <span class="sync-pill" id="syncStatusPill">🟡 Mode Lokal / Simulasi</span>
       <button class="btn btn-white btn-sm" onclick="syncFromGoogleSheets()">🔄 Sinkron Data</button>
       <button id="btnLogout" class="btn btn-secondary btn-sm hidden" onclick="logoutSession()">🚪 Keluar</button>
     </div>
   </header>
 
-  <!-- VIEW 0: PORTAL LOGIN TERPADU (SISWA, GURU, ADMIN) -->
+  <!-- VIEW 0: LOGIN TERPADU (SISWA, GURU, ADMIN) -->
   <section id="viewLogin" class="card">
-    <div style="text-align:center; margin-bottom:14px;">
-      <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">Pilih Peran & Masuk ke Dashboard</h2>
-      <p style="font-size:0.86rem; color:var(--muted); font-weight:700;">Klik peran Anda di bawah ini untuk membuka formulir login</p>
-    </div>
-
     <div class="role-tabs">
       <button type="button" class="role-tab active" id="tabLoginSiswa" onclick="switchLoginRoleTab('Siswa')">👨‍🎓 Siswa</button>
       <button type="button" class="role-tab" id="tabLoginGuru" onclick="switchLoginRoleTab('Guru')">👩‍🏫 Guru</button>
@@ -256,19 +410,19 @@
     </div>
 
     <form onsubmit="handleUnifiedLogin(event)" style="max-width:460px; margin:10px auto;">
-      <h3 id="loginFormTitle" style="font-size:1.1rem; font-weight:900; color:var(--primary-dark); margin-bottom:12px;">
+      <h3 id="loginFormTitle" style="font-size:1.1rem; font-weight:900; color:var(--primary-dark); margin-bottom:14px;">
         🔑 Login Masuk Dashboard Siswa
       </h3>
 
       <div class="form-group" style="margin-bottom:12px;">
-        <label for="loginUsernameInput">Username (Minimal 4 Huruf Urut dari Nama Anda)</label>
-        <input type="text" id="loginUsernameInput" placeholder="Ketik min. 4 huruf berurutan dari nama..." autocomplete="off" oninput="resetDisambiguation()" required />
-        <small style="display:block; margin-top:5px; font-size:0.78rem; color:var(--muted); font-weight:700;">
-          Contoh: Nama <strong>Ahmad Zaki Pratama</strong> bisa ketik <code>ahma</code> atau <code>zaki</code>
+        <label for="loginUsernameInput">Username</label>
+        <input type="text" id="loginUsernameInput" placeholder="Masukkan username..." autocomplete="off" oninput="resetDisambiguation()" required />
+        <small id="studentUsernameHint" style="display:block; margin-top:5px; font-size:0.78rem; color:var(--muted); font-weight:700;">
+          Ketik minimal 4 huruf berurutan dari nama lengkapmu (Contoh: <strong>Ahmad Zaki</strong> cukup ketik <code>zaki</code>)
         </small>
       </div>
 
-      <!-- Muncul otomatis jika ada lebih dari 1 user dengan potongan 4 huruf yang sama -->
+      <!-- Muncul otomatis jika ada lebih dari 1 user dengan potongan huruf yang sama -->
       <div class="form-group hidden" id="disambiguateGroup" style="margin-bottom:12px; background:#fef9c3; padding:10px; border-radius:12px; border:2px solid #fde047;">
         <label for="disambiguateSelect" style="color:#854d0e;">Ditemukan Beberapa Nama Mirip, Pilih Nama Anda:</label>
         <select id="disambiguateSelect"></select>
@@ -276,15 +430,15 @@
 
       <!-- PIN hanya tampil untuk Guru dan Admin -->
       <div class="form-group hidden" id="loginPinGroup" style="margin-bottom:16px;">
-        <label for="loginPinInput">PIN Akses (<span id="lblPinRole">Guru</span>)</label>
-        <input type="password" id="loginPinInput" placeholder="Masukkan PIN akses..." />
+        <label for="loginPinInput">PIN Akses</label>
+        <input type="password" id="loginPinInput" placeholder="Masukkan PIN..." />
       </div>
 
       <button type="submit" class="btn btn-primary btn-lg" id="btnSubmitLogin">🔓 Masuk ke Dashboard Siswa</button>
     </form>
   </section>
 
-  <!-- VIEW 0B: DASHBOARD SISWA (PILIH JENIS EVALUASI, MAPEL, BAB & MULAI) -->
+  <!-- VIEW 0B: DASHBOARD SISWA -->
   <section id="viewStudentDashboard" class="card hidden">
     <div class="student-welcome-banner">
       <div>
@@ -367,283 +521,386 @@
     </div>
   </section>
 
-  <!-- VIEW 2: HASIL AKHIR SISWA -->
+  <!-- VIEW 2: HASIL AKHIR SISWA (SIAP CETAK A4 + QR PENGESAHAN) -->
   <section id="viewResult" class="card hidden">
+    <div class="print-only-header">
+      <h2>MI NU SALAFIYAH GONDOHARUM</h2>
+      <p>LAPORAN HASIL LATIHAN & EVALUASI MANDIRI MURID (PINTAR BELAJAR PRO)</p>
+    </div>
+
     <div style="text-align:center; margin-bottom:16px;">
-      <div style="width:110px; height:110px; border-radius:50%; background:var(--primary); color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 12px;">
-        <div style="font-size:2.1rem; font-weight:900;" id="finalScore">100</div>
-        <div style="font-size:0.75rem; font-weight:800;">NILAI</div>
+      <div style="width:96px; height:96px; border-radius:50%; background:var(--primary); color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 10px;">
+        <div style="font-size:1.95rem; font-weight:900;" id="finalScore">100</div>
+        <div style="font-size:0.72rem; font-weight:800;">NILAI</div>
       </div>
-      <h2 id="resultGreeting" style="font-size:1.3rem; font-weight:900; color:var(--primary-dark);">Hebat!</h2>
+      <h2 id="resultGreeting" style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">Hebat!</h2>
       <p id="resultSummary" style="color:var(--muted); font-weight:700; font-size:0.9rem;"></p>
-      <p id="cloudSubmitStatus" style="font-size:0.85rem; font-weight:800; color:var(--success); margin-top:6px;"></p>
+      <p id="cloudSubmitStatus" class="no-print" style="font-size:0.85rem; font-weight:800; color:var(--success); margin-top:6px;"></p>
     </div>
 
     <div class="table-wrap">
       <table class="data-table">
+        <colgroup>
+          <col style="width: 7%;" />
+          <col style="width: 41%;" />
+          <col style="width: 17%;" />
+          <col style="width: 35%;" />
+        </colgroup>
         <thead>
-          <tr><th style="width:36px;">No</th><th>Pertanyaan</th><th>Jawabanmu</th><th>Kunci & Pembahasan</th></tr>
+          <tr><th>No</th><th>Pertanyaan</th><th>Jawabanmu</th><th>Kunci & Pembahasan</th></tr>
         </thead>
         <tbody id="reviewTableBody"></tbody>
       </table>
     </div>
 
+    <!-- PENGESAHAN QR CODE WALI KELAS & KEPALA MADRASAH (TAMPIL SAAT CETAK A4) -->
+    <div id="resultPrintSignature" class="print-signature-area"></div>
+
     <div class="form-grid no-print" style="margin-top:18px;">
-      <button class="btn btn-secondary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+      <button class="btn btn-secondary" onclick="printWithValidation('RESULT')">🖨️ Cetak / Simpan PDF (A4)</button>
       <button class="btn btn-accent" onclick="backToStudentDashboard()">📚 Kerjakan Mapel / Bab Lain</button>
       <button class="btn btn-primary" onclick="logoutSession()">🚪 Keluar Akun</button>
     </div>
   </section>
 
-  <!-- VIEW 3A: DASHBOARD GURU -->
+  <!-- VIEW 3A: DASHBOARD GURU (KARTU MENU BERJEJER) -->
   <section id="viewGuruDashboard" class="card hidden">
-    <div style="margin-bottom:14px;">
+    <div class="no-print" style="margin-bottom:14px;">
       <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">👩‍🏫 Dashboard Guru</h2>
       <p id="guruUserSubtitle" style="font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
     </div>
 
-    <div class="sub-nav no-print">
-      <button class="sub-nav-btn active" id="guruNavBtnSiswa" onclick="switchGuruTab('siswa')">👨‍🎓 Data Siswa</button>
-      <button class="sub-nav-btn" id="guruNavBtnSoal" onclick="switchGuruTab('soal')">📝 Bank Soal</button>
-      <button class="sub-nav-btn" id="guruNavBtnRekap" onclick="switchGuruTab('rekap')">📊 Rekap Nilai per Mapel</button>
-      <button class="sub-nav-btn" id="guruNavBtnRaport" onclick="switchGuruTab('raport')">🎓 Raport Semua Mapel</button>
-    </div>
-
-    <div id="guruTabSiswa">
-      <div class="form-grid">
-        <div class="form-group"><label>Kelas Ampuan</label><select id="guruCrudStudentKelas" onchange="renderGuruStudentTable()"></select></div>
-        <div class="form-group"><label>Nama Siswa Baru / Edit</label><input type="text" id="guruCrudStudentName" placeholder="Masukkan nama lengkap siswa..." /></div>
-        <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="saveGuruStudent()">➕ Simpan Siswa</button></div>
+    <!-- GRID KARTU MENU GURU -->
+    <div id="guruMenuCards" class="menu-cards-grid no-print">
+      <div class="menu-card-item" onclick="openGuruCardSection('siswa')">
+        <div class="menu-card-icon">👨‍🎓</div>
+        <div class="menu-card-title">Data Siswa</div>
+        <div class="menu-card-desc">Kelola daftar murid kelas ampuan</div>
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th style="width:45px;">No</th><th>Kelas</th><th>Nama Siswa</th><th style="width:150px;">Aksi</th></tr></thead>
-          <tbody id="guruStudentTableBody"></tbody>
-        </table>
+      <div class="menu-card-item" onclick="openGuruCardSection('soal')">
+        <div class="menu-card-icon">📝</div>
+        <div class="menu-card-title">Bank Soal</div>
+        <div class="menu-card-desc">Tambah, edit & import soal Excel</div>
       </div>
-    </div>
-
-    <div id="guruTabSoal" class="hidden">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <button class="btn btn-primary btn-sm" onclick="openSoalForm('GURU')">➕ Tambah Soal Baru</button>
-        <button class="btn btn-secondary btn-sm" onclick="downloadExcelTemplate()">⬇️ Template Excel</button>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('excelUploadGuru').click()">📥 Import Excel</button>
-        <input type="file" id="excelUploadGuru" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event, 'GURU')" />
+      <div class="menu-card-item" onclick="openGuruCardSection('rekap')">
+        <div class="menu-card-icon">📊</div>
+        <div class="menu-card-title">Rekap Nilai per Mapel</div>
+        <div class="menu-card-desc">Pantau & unduh nilai latihan murid</div>
       </div>
-
-      <div class="form-grid">
-        <div class="form-group"><label>Filter Kelas Ampuan</label><select id="guruFilterSoalKelas" onchange="renderGuruSoalTable()"></select></div>
-        <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruFilterSoalMapel" onchange="renderGuruSoalTable()"></select></div>
-        <div class="form-group"><label>Cari Pertanyaan / Bab</label><input type="text" id="guruFilterSoalSearch" onkeyup="renderGuruSoalTable()" placeholder="Ketik kata kunci..." /></div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Kelas</th><th>Mapel / Bab</th><th>Pertanyaan</th><th>Kunci</th><th style="width:130px;">Aksi</th></tr></thead>
-          <tbody id="guruSoalTableBody"></tbody>
-        </table>
+      <div class="menu-card-item" onclick="openGuruCardSection('raport')">
+        <div class="menu-card-icon">🎓</div>
+        <div class="menu-card-title">Raport Semua Mapel</div>
+        <div class="menu-card-desc">Cetak raport A4 bervalidasi QR</div>
       </div>
     </div>
 
-    <div id="guruTabRekap" class="hidden">
-      <div class="form-grid no-print">
-        <div class="form-group"><label>Pilih Kelas Ampuan</label><select id="guruRekapKelas" onchange="renderGuruRekapTable()"></select></div>
-        <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruRekapMapel" onchange="renderGuruRekapTable()"></select></div>
-        <div class="form-group" style="display:flex; align-items:flex-end;">
-          <button class="btn btn-secondary" style="width:100%;" onclick="exportRekapExcel()">📤 Ekspor Rekap Excel</button>
+    <!-- KONTEN SUB-MENU GURU -->
+    <div id="guruContentArea" class="hidden">
+      <div class="section-topbar no-print">
+        <h3 id="guruActiveSectionTitle" style="font-size:1.08rem; font-weight:900; color:var(--primary-dark);">Menu Guru</h3>
+        <button class="btn btn-outline btn-sm" onclick="backToGuruMenuCards()">⬅️ Kembali ke Dashboard</button>
+      </div>
+
+      <div id="guruTabSiswa" class="hidden">
+        <div class="form-grid">
+          <div class="form-group"><label>Kelas Ampuan</label><select id="guruCrudStudentKelas" onchange="renderGuruStudentTable()"></select></div>
+          <div class="form-group"><label>Nama Siswa Baru / Edit</label><input type="text" id="guruCrudStudentName" placeholder="Masukkan nama lengkap siswa..." /></div>
+          <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="saveGuruStudent()">➕ Simpan Siswa</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th style="width:45px;">No</th><th>Kelas</th><th>Nama Siswa</th><th style="width:150px;">Aksi</th></tr></thead>
+            <tbody id="guruStudentTableBody"></tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mata Pelajaran</th><th>Bab / Mode</th><th>Benar</th><th>Nilai</th></tr></thead>
-          <tbody id="guruRekapTableBody"></tbody>
-        </table>
-      </div>
-    </div>
 
-    <div id="guruTabRaport" class="hidden">
-      <div class="form-grid no-print">
-        <div class="form-group"><label>Pilih Kelas Raport</label><select id="guruRaportKelas" onchange="renderGuruRaportTable()"></select></div>
-        <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
-          <button class="btn btn-secondary" onclick="exportRaportExcel('GURU')">📤 Ekspor Raport Excel</button>
-          <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak Raport PDF</button>
+      <div id="guruTabSoal" class="hidden">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-primary btn-sm" onclick="openSoalForm('GURU')">➕ Tambah Soal Baru</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadExcelTemplate()">⬇️ Template Excel</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('excelUploadGuru').click()">📥 Import Excel</button>
+          <input type="file" id="excelUploadGuru" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event, 'GURU')" />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group"><label>Filter Kelas Ampuan</label><select id="guruFilterSoalKelas" onchange="renderGuruSoalTable()"></select></div>
+          <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruFilterSoalMapel" onchange="renderGuruSoalTable()"></select></div>
+          <div class="form-group"><label>Cari Pertanyaan / Bab</label><input type="text" id="guruFilterSoalSearch" onkeyup="renderGuruSoalTable()" placeholder="Ketik kata kunci..." /></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Kelas</th><th>Mapel / Bab</th><th>Pertanyaan</th><th>Kunci</th><th style="width:130px;">Aksi</th></tr></thead>
+            <tbody id="guruSoalTableBody"></tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead id="guruRaportThead"></thead>
-          <tbody id="guruRaportTableBody"></tbody>
-        </table>
+
+      <div id="guruTabRekap" class="hidden">
+        <div class="print-only-header" id="guruRekapPrintHeader">
+          <h2>MI NU SALAFIYAH GONDOHARUM</h2>
+          <p id="guruRekapPrintSubtitle">REKAPITULASI NILAI EVALUASI MURID</p>
+        </div>
+        <div class="form-grid no-print">
+          <div class="form-group"><label>Pilih Kelas Ampuan</label><select id="guruRekapKelas" onchange="renderGuruRekapTable()"></select></div>
+          <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruRekapMapel" onchange="renderGuruRekapTable()"></select></div>
+          <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="btn btn-secondary" style="flex:1;" onclick="exportRekapExcel()">📤 Excel</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="printWithValidation('GURU_REKAP')">🖨️ Cetak PDF (A4)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <colgroup>
+              <col style="width: 15%;" />
+              <col style="width: 10%;" />
+              <col style="width: 23%;" />
+              <col style="width: 18%;" />
+              <col style="width: 16%;" />
+              <col style="width: 9%;" />
+              <col style="width: 9%;" />
+            </colgroup>
+            <thead><tr><th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mata Pelajaran</th><th>Bab / Mode</th><th>Benar</th><th>Nilai</th></tr></thead>
+            <tbody id="guruRekapTableBody"></tbody>
+          </table>
+        </div>
+        <div id="guruRekapPrintSignature" class="print-signature-area"></div>
+      </div>
+
+      <div id="guruTabRaport" class="hidden">
+        <div class="print-only-header" id="guruRaportPrintHeader">
+          <h2>MI NU SALAFIYAH GONDOHARUM</h2>
+          <p id="guruRaportPrintSubtitle">DAFTAR NILAI RAPORT LATIHAN MATA PELAJARAN AMPUAN</p>
+        </div>
+        <div class="form-grid no-print">
+          <div class="form-group"><label>Pilih Kelas Raport</label><select id="guruRaportKelas" onchange="renderGuruRaportTable()"></select></div>
+          <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruRaportMapel" onchange="renderGuruRaportTable()"></select></div>
+          <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="btn btn-secondary" onclick="exportRaportExcel('GURU')">📤 Ekspor Excel</button>
+            <button class="btn btn-primary" onclick="printWithValidation('GURU_RAPORT')">🖨️ Cetak / Simpan PDF (A4)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead id="guruRaportThead"></thead>
+            <tbody id="guruRaportTableBody"></tbody>
+          </table>
+        </div>
+        <div id="guruRaportPrintSignature" class="print-signature-area"></div>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 3B: DASHBOARD ADMIN -->
+  <!-- VIEW 3B: DASHBOARD ADMIN (KARTU MENU BERJEJER) -->
   <section id="viewAdminDashboard" class="card hidden">
-    <div style="margin-bottom:14px;">
+    <div class="no-print" style="margin-bottom:14px;">
       <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">🛡️ Dashboard Admin</h2>
       <p id="adminUserSubtitle" style="font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
     </div>
 
-    <div class="sub-nav no-print">
-      <button class="sub-nav-btn active" id="adminNavBtnMapel" onclick="switchAdminTab('mapel')">⏱️ Jadwal & Soal per Mapel</button>
-      <button class="sub-nav-btn" id="adminNavBtnSumatif" onclick="switchAdminTab('sumatif')">📋 Asesmen Sumatif</button>
-      <button class="sub-nav-btn" id="adminNavBtnStaff" onclick="switchAdminTab('staff')">👥 Akun Guru & Admin</button>
-      <button class="sub-nav-btn" id="adminNavBtnSiswa" onclick="switchAdminTab('siswa')">👨‍🎓 Data Siswa</button>
-      <button class="sub-nav-btn" id="adminNavBtnSoal" onclick="switchAdminTab('soal')">📝 Bank Soal</button>
-      <button class="sub-nav-btn" id="adminNavBtnRekap" onclick="switchAdminTab('rekap')">📊 Rekap & Raport</button>
-      <button class="sub-nav-btn" id="adminNavBtnSheets" onclick="switchAdminTab('sheets')">🔗 Google Sheets</button>
+    <!-- GRID KARTU MENU ADMIN -->
+    <div id="adminMenuCards" class="menu-cards-grid no-print">
+      <div class="menu-card-item" onclick="openAdminCardSection('mapel')">
+        <div class="menu-card-icon">⏱️</div>
+        <div class="menu-card-title">Jadwal & Soal Mapel</div>
+        <div class="menu-card-desc">Atur durasi, jumlah soal & jam akses</div>
+      </div>
+      <div class="menu-card-item" onclick="openAdminCardSection('sumatif')">
+        <div class="menu-card-icon">📋</div>
+        <div class="menu-card-title">Asesmen Sumatif</div>
+        <div class="menu-card-desc">Konfigurasi ujian rangkuman lintas bab</div>
+      </div>
+      <div class="menu-card-item" onclick="openAdminCardSection('staff')">
+        <div class="menu-card-icon">👥</div>
+        <div class="menu-card-title">Akun Guru & Admin</div>
+        <div class="menu-card-desc">Kelola hak akses kelas, mapel & PIN</div>
+      </div>
+      <div class="menu-card-item" onclick="openAdminCardSection('siswa')">
+        <div class="menu-card-icon">👨‍🎓</div>
+        <div class="menu-card-title">Data Siswa</div>
+        <div class="menu-card-desc">Kelola data murid Kelas 1 sampai 6</div>
+      </div>
+      <div class="menu-card-item" onclick="openAdminCardSection('soal')">
+        <div class="menu-card-icon">📝</div>
+        <div class="menu-card-title">Bank Soal</div>
+        <div class="menu-card-desc">Kelola seluruh bank soal madrasah</div>
+      </div>
+      <div class="menu-card-item" onclick="openAdminCardSection('rekap')">
+        <div class="menu-card-icon">📊</div>
+        <div class="menu-card-title">Rekap & Raport</div>
+        <div class="menu-card-desc">Cetak rekap nilai & raport A4 ber-QR</div>
+      </div>
+      <div class="menu-card-item" onclick="openAdminCardSection('sheets')">
+        <div class="menu-card-icon">🔗</div>
+        <div class="menu-card-title">Google Sheets</div>
+        <div class="menu-card-desc">Pengaturan sinkronisasi database</div>
+      </div>
     </div>
 
-    <div id="adminTabMapel">
-      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">
-        Jadwal Akses, Timer & Jumlah Soal Diujikan per Mata Pelajaran
-      </h3>
-      <div class="form-grid">
-        <div class="form-group"><label>Pilih Mata Pelajaran</label><select id="cfgMapelSelect" onchange="loadSingleMapelConfigForm()"></select></div>
-        <div class="form-group"><label>Durasi Timer (Menit)</label><input type="number" id="cfgMapelDuration" min="1" max="180" value="30" /></div>
-        <div class="form-group"><label>Jumlah Soal Diujikan per Sesi</label><input type="number" id="cfgMapelQuestionCount" min="1" max="100" value="20" /></div>
+    <!-- KONTEN SUB-MENU ADMIN -->
+    <div id="adminContentArea" class="hidden">
+      <div class="section-topbar no-print">
+        <h3 id="adminActiveSectionTitle" style="font-size:1.08rem; font-weight:900; color:var(--primary-dark);">Menu Admin</h3>
+        <button class="btn btn-outline btn-sm" onclick="backToAdminMenuCards()">⬅️ Kembali ke Dashboard</button>
+      </div>
+
+      <div id="adminTabMapel" class="hidden">
+        <div class="form-grid">
+          <div class="form-group"><label>Pilih Mata Pelajaran</label><select id="cfgMapelSelect" onchange="loadSingleMapelConfigForm()"></select></div>
+          <div class="form-group"><label>Durasi Timer (Menit)</label><input type="number" id="cfgMapelDuration" min="1" max="180" value="30" /></div>
+          <div class="form-group"><label>Jumlah Soal Diujikan per Sesi</label><input type="number" id="cfgMapelQuestionCount" min="1" max="100" value="20" /></div>
+          <div class="form-group">
+            <label>Batasi Tanggal & Jam Akses?</label>
+            <select id="cfgMapelRestrict"><option value="false">Tidak (Bebas Diakses)</option><option value="true">Ya (Sesuai Tanggal & Jam)</option></select>
+          </div>
+          <div class="form-group"><label>Tanggal & Jam Mulai</label><input type="datetime-local" id="cfgMapelStart" /></div>
+          <div class="form-group"><label>Tanggal & Jam Selesai</label><input type="datetime-local" id="cfgMapelEnd" /></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveSingleMapelConfig()">💾 Simpan Pengaturan Mapel Ini</button>
+
+        <div class="table-wrap" style="margin-top:14px;">
+          <table class="data-table">
+            <thead><tr><th>Mata Pelajaran</th><th>Durasi</th><th>Jml Soal Diujikan</th><th>Jadwal Akses</th></tr></thead>
+            <tbody id="mapelConfigSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTabSumatif" class="hidden">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Kelas</label>
+            <select id="sumatifKelasSelect" onchange="renderSumatifBabChecklist()">
+              <option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3">Kelas 3</option>
+              <option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Mata Pelajaran</label><select id="sumatifMapelSelect" onchange="renderSumatifBabChecklist()"></select></div>
+          <div class="form-group"><label>Jumlah Soal Diujikan</label><input type="number" id="sumatifQuestionCount" min="1" max="100" value="20" /></div>
+          <div class="form-group"><label>Durasi Timer (Menit)</label><input type="number" id="sumatifDuration" min="1" max="180" value="45" /></div>
+        </div>
+
         <div class="form-group">
-          <label>Batasi Tanggal & Jam Akses?</label>
-          <select id="cfgMapelRestrict"><option value="false">Tidak (Bebas Diakses)</option><option value="true">Ya (Sesuai Tanggal & Jam)</option></select>
+          <label>Pilih Bab yang Dirangkum dalam Asesmen Sumatif</label>
+          <div id="sumatifBabChecklist" class="bab-checklist"></div>
         </div>
-        <div class="form-group"><label>Tanggal & Jam Mulai</label><input type="datetime-local" id="cfgMapelStart" /></div>
-        <div class="form-group"><label>Tanggal & Jam Selesai</label><input type="datetime-local" id="cfgMapelEnd" /></div>
-      </div>
-      <button class="btn btn-primary btn-sm" onclick="saveSingleMapelConfig()">💾 Simpan Pengaturan Mapel Ini</button>
 
-      <div class="table-wrap" style="margin-top:14px;">
-        <table class="data-table">
-          <thead><tr><th>Mata Pelajaran</th><th>Durasi</th><th>Jml Soal Diujikan</th><th>Jadwal Akses</th></tr></thead>
-          <tbody id="mapelConfigSummaryBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="adminTabSumatif" class="hidden">
-      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">
-        Konfigurasi Asesmen Akhir Sumatif (Rangkuman Beberapa Bab dalam 1 Mapel)
-      </h3>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Kelas</label>
-          <select id="sumatifKelasSelect" onchange="renderSumatifBabChecklist()">
-            <option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3">Kelas 3</option>
-            <option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option>
-          </select>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Aktifkan Jadwal Akses Sumatif</label>
+            <select id="sumatifRestrict"><option value="false">Bebas Diakses</option><option value="true">Batasi Tanggal & Jam</option></select>
+          </div>
+          <div class="form-group"><label>Waktu Mulai</label><input type="datetime-local" id="sumatifStart" /></div>
+          <div class="form-group"><label>Waktu Selesai</label><input type="datetime-local" id="sumatifEnd" /></div>
         </div>
-        <div class="form-group"><label>Mata Pelajaran</label><select id="sumatifMapelSelect" onchange="renderSumatifBabChecklist()"></select></div>
-        <div class="form-group"><label>Jumlah Soal Diujikan</label><input type="number" id="sumatifQuestionCount" min="1" max="100" value="20" /></div>
-        <div class="form-group"><label>Durasi Timer (Menit)</label><input type="number" id="sumatifDuration" min="1" max="180" value="45" /></div>
-      </div>
 
-      <div class="form-group">
-        <label>Pilih Bab yang Dirangkum dalam Asesmen Sumatif</label>
-        <div id="sumatifBabChecklist" class="bab-checklist"></div>
-      </div>
+        <button class="btn btn-primary" onclick="saveSumatifPacket()">💾 Simpan Paket Asesmen Sumatif</button>
 
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Aktifkan Jadwal Akses Sumatif</label>
-          <select id="sumatifRestrict"><option value="false">Bebas Diakses</option><option value="true">Batasi Tanggal & Jam</option></select>
-        </div>
-        <div class="form-group"><label>Waktu Mulai</label><input type="datetime-local" id="sumatifStart" /></div>
-        <div class="form-group"><label>Waktu Selesai</label><input type="datetime-local" id="sumatifEnd" /></div>
-      </div>
-
-      <button class="btn btn-primary" onclick="saveSumatifPacket()">💾 Simpan Paket Asesmen Sumatif</button>
-
-      <div class="table-wrap" style="margin-top:16px;">
-        <table class="data-table">
-          <thead><tr><th>Kelas</th><th>Mapel</th><th>Bab Tercakup</th><th>Jml Soal</th><th>Durasi</th><th>Jadwal</th><th>Aksi</th></tr></thead>
-          <tbody id="sumatifListTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="adminTabStaff" class="hidden">
-      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">Kelola Akun Guru & Admin</h3>
-      <div class="form-grid">
-        <div class="form-group"><label>Peran</label><select id="adminStaffRole"><option value="Guru">Guru</option><option value="Admin">Admin</option></select></div>
-        <div class="form-group"><label>Nama Staff</label><input type="text" id="adminStaffName" /></div>
-        <div class="form-group"><label>Kelas Ampuan (cth: 3, 4 atau ALL)</label><input type="text" id="adminStaffKelas" value="3, 4" /></div>
-        <div class="form-group"><label>Mapel Ampuan (cth: Matematika, Fasholatan atau ALL)</label><input type="text" id="adminStaffMapel" value="Matematika, Fasholatan" /></div>
-        <div class="form-group"><label>PIN Login</label><input type="text" id="adminStaffPin" value="1234" /></div>
-      </div>
-      <button class="btn btn-primary btn-sm" onclick="saveStaffAccount()">➕ Tambah / Update Akun Staff</button>
-
-      <div class="table-wrap" style="margin-top:12px;">
-        <table class="data-table">
-          <thead><tr><th>Peran</th><th>Nama</th><th>Kelas</th><th>Mapel</th><th>PIN</th><th>Aksi</th></tr></thead>
-          <tbody id="adminStaffTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="adminTabSiswa" class="hidden">
-      <div class="form-grid">
-        <div class="form-group"><label>Pilih Kelas</label><select id="adminCrudStudentKelas" onchange="renderAdminStudentTable()"></select></div>
-        <div class="form-group"><label>Nama Siswa Baru / Edit</label><input type="text" id="adminCrudStudentName" placeholder="Masukkan nama lengkap siswa..." /></div>
-        <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="saveAdminStudent()">➕ Simpan Siswa</button></div>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th style="width:45px;">No</th><th>Kelas</th><th>Nama Siswa</th><th style="width:150px;">Aksi</th></tr></thead>
-          <tbody id="adminStudentTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="adminTabSoal" class="hidden">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <button class="btn btn-primary btn-sm" onclick="openSoalForm('ADMIN')">➕ Tambah Soal Baru</button>
-        <button class="btn btn-secondary btn-sm" onclick="downloadExcelTemplate()">⬇️ Template Excel</button>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('excelUploadAdmin').click()">📥 Import Excel</button>
-        <input type="file" id="excelUploadAdmin" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event, 'ADMIN')" />
-      </div>
-      <div class="form-grid">
-        <div class="form-group"><label>Filter Kelas</label><select id="adminFilterSoalKelas" onchange="renderAdminSoalTable()"></select></div>
-        <div class="form-group"><label>Filter Mapel</label><select id="adminFilterSoalMapel" onchange="renderAdminSoalTable()"></select></div>
-        <div class="form-group"><label>Cari Pertanyaan / Bab</label><input type="text" id="adminFilterSoalSearch" onkeyup="renderAdminSoalTable()" placeholder="Ketik kata kunci..." /></div>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Kelas</th><th>Mapel / Bab</th><th>Pertanyaan</th><th>Kunci</th><th style="width:130px;">Aksi</th></tr></thead>
-          <tbody id="adminSoalTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="adminTabRekap" class="hidden">
-      <div class="form-grid no-print">
-        <div class="form-group"><label>Pilih Kelas</label><select id="adminRekapKelas" onchange="renderAdminRekapAndRaport()"></select></div>
-        <div class="form-group"><label>Filter Mapel Rekap</label><select id="adminRekapMapel" onchange="renderAdminRekapAndRaport()"></select></div>
-        <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
-          <button class="btn btn-secondary" onclick="exportRekapExcel()">📤 Ekspor Rekap</button>
-          <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak PDF</button>
+        <div class="table-wrap" style="margin-top:16px;">
+          <table class="data-table">
+            <thead><tr><th>Kelas</th><th>Mapel</th><th>Bab Tercakup</th><th>Jml Soal</th><th>Durasi</th><th>Jadwal</th><th>Aksi</th></tr></thead>
+            <tbody id="sumatifListTableBody"></tbody>
+          </table>
         </div>
       </div>
-      <h4 style="font-weight:900; color:var(--primary-dark); margin-top:10px;">Rekap Nilai</h4>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mata Pelajaran</th><th>Bab / Mode</th><th>Benar</th><th>Nilai</th></tr></thead>
-          <tbody id="adminRekapTableBody"></tbody>
-        </table>
-      </div>
-      <h4 style="font-weight:900; color:var(--primary-dark); margin-top:18px;">Raport Semua Mapel</h4>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead id="adminRaportThead"></thead>
-          <tbody id="adminRaportTableBody"></tbody>
-        </table>
-      </div>
-    </div>
 
-    <div id="adminTabSheets" class="hidden">
-      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">Koneksi Google Sheets (Apps Script Web App)</h3>
-      <div class="form-grid">
-        <div class="form-group"><label>URL Web App Google Apps Script</label><input type="text" id="adminGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" /></div>
-        <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" onclick="saveGasUrl()">💾 Simpan & Hubungkan</button></div>
+      <div id="adminTabStaff" class="hidden">
+        <div class="form-grid">
+          <div class="form-group"><label>Peran</label><select id="adminStaffRole"><option value="Guru">Guru</option><option value="Admin">Admin</option></select></div>
+          <div class="form-group"><label>Nama Staff</label><input type="text" id="adminStaffName" /></div>
+          <div class="form-group"><label>Kelas Ampuan (cth: 3, 4 atau ALL)</label><input type="text" id="adminStaffKelas" value="3, 4" /></div>
+          <div class="form-group"><label>Mapel Ampuan (cth: Matematika, Fasholatan atau ALL)</label><input type="text" id="adminStaffMapel" value="Matematika, Fasholatan" /></div>
+          <div class="form-group"><label>PIN Login</label><input type="text" id="adminStaffPin" value="1234" /></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveStaffAccount()">➕ Tambah / Update Akun Staff</button>
+
+        <div class="table-wrap" style="margin-top:12px;">
+          <table class="data-table">
+            <thead><tr><th>Peran</th><th>Nama</th><th>Kelas</th><th>Mapel</th><th>PIN</th><th>Aksi</th></tr></thead>
+            <tbody id="adminStaffTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTabSiswa" class="hidden">
+        <div class="form-grid">
+          <div class="form-group"><label>Pilih Kelas</label><select id="adminCrudStudentKelas" onchange="renderAdminStudentTable()"></select></div>
+          <div class="form-group"><label>Nama Siswa Baru / Edit</label><input type="text" id="adminCrudStudentName" placeholder="Masukkan nama lengkap siswa..." /></div>
+          <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="saveAdminStudent()">➕ Simpan Siswa</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th style="width:45px;">No</th><th>Kelas</th><th>Nama Siswa</th><th style="width:150px;">Aksi</th></tr></thead>
+            <tbody id="adminStudentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTabSoal" class="hidden">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-primary btn-sm" onclick="openSoalForm('ADMIN')">➕ Tambah Soal Baru</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadExcelTemplate()">⬇️ Template Excel</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('excelUploadAdmin').click()">📥 Import Excel</button>
+          <input type="file" id="excelUploadAdmin" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event, 'ADMIN')" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>Filter Kelas</label><select id="adminFilterSoalKelas" onchange="renderAdminSoalTable()"></select></div>
+          <div class="form-group"><label>Filter Mapel</label><select id="adminFilterSoalMapel" onchange="renderAdminSoalTable()"></select></div>
+          <div class="form-group"><label>Cari Pertanyaan / Bab</label><input type="text" id="adminFilterSoalSearch" onkeyup="renderAdminSoalTable()" placeholder="Ketik kata kunci..." /></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Kelas</th><th>Mapel / Bab</th><th>Pertanyaan</th><th>Kunci</th><th style="width:130px;">Aksi</th></tr></thead>
+            <tbody id="adminSoalTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTabRekap" class="hidden">
+        <div class="print-only-header" id="adminRekapPrintHeader">
+          <h2>MI NU SALAFIYAH GONDOHARUM</h2>
+          <p id="adminRekapPrintSubtitle">LAPORAN REKAPITULASI NILAI & RAPORT MURID</p>
+        </div>
+        <div class="form-grid no-print">
+          <div class="form-group"><label>Pilih Kelas</label><select id="adminRekapKelas" onchange="renderAdminRekapAndRaport()"></select></div>
+          <div class="form-group"><label>Filter Mapel Rekap</label><select id="adminRekapMapel" onchange="renderAdminRekapAndRaport()"></select></div>
+          <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="btn btn-secondary" onclick="exportRekapExcel()">📤 Ekspor Rekap</button>
+            <button class="btn btn-primary" onclick="printWithValidation('ADMIN_REKAP')">🖨️ Cetak / Simpan PDF (A4)</button>
+          </div>
+        </div>
+        <h4 style="font-weight:900; color:var(--primary-dark); margin-top:10px;">Rekap Nilai</h4>
+        <div class="table-wrap">
+          <table class="data-table">
+            <colgroup>
+              <col style="width: 15%;" />
+              <col style="width: 10%;" />
+              <col style="width: 23%;" />
+              <col style="width: 18%;" />
+              <col style="width: 16%;" />
+              <col style="width: 9%;" />
+              <col style="width: 9%;" />
+            </colgroup>
+            <thead><tr><th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mata Pelajaran</th><th>Bab / Mode</th><th>Benar</th><th>Nilai</th></tr></thead>
+            <tbody id="adminRekapTableBody"></tbody>
+          </table>
+        </div>
+        <h4 id="adminRaportSectionHeading" style="font-weight:900; color:var(--primary-dark); margin-top:18px;">Raport Semua Mapel</h4>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead id="adminRaportThead"></thead>
+            <tbody id="adminRaportTableBody"></tbody>
+          </table>
+        </div>
+        <div id="adminRekapPrintSignature" class="print-signature-area"></div>
+      </div>
+
+      <div id="adminTabSheets" class="hidden">
+        <div class="form-grid">
+          <div class="form-group"><label>URL Web App Google Apps Script</label><input type="text" id="adminGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+          <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" onclick="saveGasUrl()">💾 Simpan & Hubungkan</button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -680,7 +937,7 @@
   </div>
 
   <footer class="footer-credit">
-    PintarBerlatih MI Pro • Dikembangkan oleh agusniam
+    Pintar Belajar Pro • Dikembangkan oleh agusniam
   </footer>
 </div>
 
@@ -693,6 +950,8 @@
     "Ke NU an", "Fasholatan", "Nahwu", "Shorof", "Tauhid", "Akhlaq"
   ];
 
+  const KEPALA_MADRASAH_NAMA = "Naning Idha Rodliyah, S.Ag., M.Pd.";
+
   let GAS_WEB_APP_URL = localStorage.getItem("pb_gas_url") || "https://script.google.com/macros/s/AKfycbyhPeHenSwP7nxCKJ1Yl6cnRwRiybgWpvzLtoKXxh6ksHSx1Iku80jB1OPUpASUuXUg/exec";
   let currentSession = null;
   let activeLoginRoleTab = "Siswa";
@@ -701,7 +960,7 @@
 
   let usersData = [
     { Role: "Admin", Nama: "Administrator MI", Kelas: "ALL", Mapel: "ALL", PIN: "9999" },
-    { Role: "Guru", Nama: "Guru Kelas 3 & 4 (Matematika & Fasholatan)", Kelas: "3, 4", Mapel: "Matematika, Fasholatan", PIN: "1234" },
+    { Role: "Guru", Nama: "Mokh Agus Khoirunniam, S.Pd.", Kelas: "3, 4", Mapel: "Matematika, Fasholatan", PIN: "1234" },
     { Role: "Siswa", Nama: "Ahmad Zaki Pratama", Kelas: "1", Mapel: "", PIN: "" },
     { Role: "Siswa", Nama: "Aisyah Humaira", Kelas: "1", Mapel: "", PIN: "" },
     { Role: "Siswa", Nama: "Alvaro Kenzie", Kelas: "2", Mapel: "", PIN: "" },
@@ -767,6 +1026,11 @@
     if (currentSession.role === "Siswa") {
       onStudentModeChanged();
     } else if (currentSession.role === "Guru") {
+      const allowedK = getAllowedClassesForGuru(currentSession.account);
+      const allowedM = getAllowedMapelsForGuru(currentSession.account);
+      document.getElementById("guruUserSubtitle").textContent =
+        `${currentSession.account.Nama} • Kelas Ampuan: ${allowedK.join(", ") || "-"} • Mapel Ampuan: ${allowedM.join(", ") || "-"}`;
+      setupGuruControls(allowedK, allowedM);
       renderGuruStudentTable();
       renderGuruSoalTable();
       renderGuruRekapTable();
@@ -794,7 +1058,23 @@
       const res = await fetch(`${GAS_WEB_APP_URL}?action=getAllData`);
       const data = await res.json();
       if (data.status === "success") {
-        if (data.users?.length) usersData = data.users;
+        if (data.users?.length) {
+          usersData = data.users.map(u => ({
+            ...u,
+            Role: String(u.Role ?? u.role ?? "").trim(),
+            Nama: String(u.Nama ?? u.nama ?? "").trim(),
+            Kelas: String(u.Kelas ?? u.kelas ?? "").trim(),
+            Mapel: String(u.Mapel ?? u.mapel ?? u.Kode_Mapel ?? u.Mata_Pelajaran ?? "").trim(),
+            PIN: String(u.PIN ?? u.pin ?? "").trim()
+          }));
+          if (currentSession?.account) {
+            const updatedAcc = usersData.find(u =>
+              u.Role.toLowerCase() === String(currentSession.role).toLowerCase() &&
+              u.Nama.toLowerCase() === String(currentSession.account.Nama).toLowerCase()
+            );
+            if (updatedAcc) currentSession.account = updatedAcc;
+          }
+        }
         if (data.soal?.length) questionBank = data.soal;
         if (data.rekap) rekapNilaiData = data.rekap;
         if (data.mapelConfig) mapelConfig = data.mapelConfig;
@@ -830,22 +1110,45 @@
     return copy;
   }
 
+  function getUserMapelRaw(account) {
+    if (!account) return "";
+    return String(account.Mapel ?? account.mapel ?? account.Kode_Mapel ?? account.Mata_Pelajaran ?? "").trim();
+  }
+
+  function getUserKelasRaw(account) {
+    if (!account) return "";
+    return String(account.Kelas ?? account.kelas ?? "").trim();
+  }
+
   function parseCsvList(str, fallbackAllList) {
     const raw = String(str || "").trim();
     if (!raw || raw.toUpperCase() === "ALL") return fallbackAllList;
-    return raw.split(",").map(s => s.trim()).filter(Boolean);
+    return raw.split(/[,;|]+/).map(s => s.trim()).filter(Boolean);
+  }
+
+  function matchMapelName(targetMapel, allowedList) {
+    const cleanTarget = String(targetMapel || "").trim().toLowerCase();
+    if (!cleanTarget) return false;
+    return allowedList.some(m => String(m || "").trim().toLowerCase() === cleanTarget);
   }
 
   function getAllowedClassesForGuru(account) {
-    return parseCsvList(account.Kelas, ALL_CLASSES);
+    const raw = getUserKelasRaw(account);
+    if (!raw) return [];
+    if (raw.toUpperCase() === "ALL") return ALL_CLASSES;
+    return raw.split(/[,;|]+/).map(s => s.trim()).filter(Boolean);
   }
 
   function getAllowedMapelsForGuru(account) {
-    return parseCsvList(account.Mapel, getAllAvailableMapels());
-  }
-
-  function setRoleBadge(text) {
-    document.getElementById("activeRoleBadge").textContent = text;
+    const raw = getUserMapelRaw(account);
+    if (!raw) return [];
+    if (raw.toUpperCase() === "ALL") return getAllAvailableMapels();
+    const parts = raw.split(/[,;|]+/).map(s => s.trim()).filter(Boolean);
+    const available = getAllAvailableMapels();
+    return parts.map(p => {
+      const canonical = available.find(a => a.toLowerCase() === p.toLowerCase());
+      return canonical || p;
+    });
   }
 
   function hideAllViews() {
@@ -854,7 +1157,7 @@
   }
 
   // ==========================================================
-  // PORTAL LOGIN TERPADU (MINIMAL 4 HURUF BERURUTAN DARI NAMA)
+  // PORTAL LOGIN TERPADU
   // ==========================================================
   function switchLoginRoleTab(role) {
     activeLoginRoleTab = role;
@@ -869,9 +1172,10 @@
 
     if (role === "Siswa") {
       document.getElementById("loginPinGroup").classList.add("hidden");
+      document.getElementById("studentUsernameHint").classList.remove("hidden");
     } else {
       document.getElementById("loginPinGroup").classList.remove("hidden");
-      document.getElementById("lblPinRole").textContent = role;
+      document.getElementById("studentUsernameHint").classList.add("hidden");
     }
   }
 
@@ -885,7 +1189,7 @@
     const rawInput = document.getElementById("loginUsernameInput").value.trim().toLowerCase();
 
     if (rawInput.length < 4) {
-      alert("Username harus diisi minimal 4 huruf berurutan yang ada pada nama Anda!");
+      alert("Username minimal 4 huruf berurutan dari nama Anda!");
       return;
     }
 
@@ -893,7 +1197,7 @@
     const matches = roleAccounts.filter(u => String(u.Nama).toLowerCase().includes(rawInput));
 
     if (matches.length === 0) {
-      alert(`Nama dengan urutan huruf "${rawInput}" tidak ditemukan pada daftar akun ${activeLoginRoleTab}. Pastikan penulisan benar atau klik 'Sinkron Data'.`);
+      alert(`Akun ${activeLoginRoleTab} dengan username "${rawInput}" tidak ditemukan. Pastikan nama terdaftar atau klik 'Sinkron Data'.`);
       return;
     }
 
@@ -914,7 +1218,7 @@
           opt.textContent = m.Role === "Siswa" ? `${m.Nama} (Kelas ${m.Kelas})` : `${m.Nama} (${m.Role})`;
           disSel.appendChild(opt);
         });
-        alert(`Ditemukan ${matches.length} akun dengan urutan huruf "${rawInput}". Silakan pilih nama lengkap Anda pada kotak kuning, lalu klik Masuk kembali.`);
+        alert(`Ditemukan ${matches.length} akun yang cocok. Silakan pilih nama lengkap Anda pada kotak kuning, lalu klik Masuk.`);
         return;
       } else {
         const chosenIdx = parseInt(disSel.value, 10) || 0;
@@ -922,7 +1226,6 @@
       }
     }
 
-    // Validasi PIN untuk Guru & Admin
     if (activeLoginRoleTab === "Guru" || activeLoginRoleTab === "Admin") {
       const pinInput = document.getElementById("loginPinInput").value.trim();
       if (!pinInput || String(selectedAccount.PIN).trim() !== pinInput) {
@@ -931,7 +1234,6 @@
       }
     }
 
-    // Login Sukses -> Arahkan ke Dashboard Sesuai Peran
     currentSession = { role: selectedAccount.Role, account: selectedAccount };
     document.getElementById("loginUsernameInput").value = "";
     document.getElementById("loginPinInput").value = "";
@@ -942,20 +1244,18 @@
     if (selectedAccount.Role === "Siswa") {
       openStudentDashboard(selectedAccount);
     } else if (selectedAccount.Role === "Guru") {
-      setRoleBadge(`👩‍🏫 Dashboard Guru`);
       document.getElementById("viewGuruDashboard").classList.remove("hidden");
       const allowedK = getAllowedClassesForGuru(selectedAccount);
       const allowedM = getAllowedMapelsForGuru(selectedAccount);
       document.getElementById("guruUserSubtitle").textContent =
         `${selectedAccount.Nama} • Kelas Ampuan: ${allowedK.join(", ")} • Mapel Ampuan: ${allowedM.join(", ")}`;
       setupGuruControls(allowedK, allowedM);
-      switchGuruTab("siswa");
+      backToGuruMenuCards();
     } else if (selectedAccount.Role === "Admin") {
-      setRoleBadge(`🛡️ Dashboard Admin`);
       document.getElementById("viewAdminDashboard").classList.remove("hidden");
       document.getElementById("adminUserSubtitle").textContent = `${selectedAccount.Nama} • Akses Penuh Sistem & Pengaturan`;
       setupAdminControls();
-      switchAdminTab("mapel");
+      backToAdminMenuCards();
     }
   }
 
@@ -965,18 +1265,16 @@
     hideAllViews();
     document.getElementById("btnLogout").classList.add("hidden");
     document.getElementById("viewLogin").classList.remove("hidden");
-    setRoleBadge("Portal Masuk");
     switchLoginRoleTab(activeLoginRoleTab);
   }
 
   // ==========================================================
-  // DASHBOARD SISWA (PILIH JENIS EVALUASI, MAPEL, BAB & MULAI)
+  // DASHBOARD SISWA
   // ==========================================================
   function openStudentDashboard(studentAccount) {
     hideAllViews();
     document.getElementById("viewStudentDashboard").classList.remove("hidden");
     document.getElementById("btnLogout").classList.remove("hidden");
-    setRoleBadge(`👨‍🎓 Siswa: ${studentAccount.Nama} (Kelas ${studentAccount.Kelas})`);
 
     document.getElementById("stuDashName").textContent = studentAccount.Nama;
     document.getElementById("stuDashClassBadge").textContent = `Kelas ${studentAccount.Kelas}`;
@@ -1300,14 +1598,14 @@
       const kunci = String(q.Kunci).trim().toUpperCase();
       const ok = chosen === kunci;
       if (ok) benar++;
-      tbody.innerHTML += `<tr><td>${i + 1}</td><td>${q.Pertanyaan}</td><td style="color:${ok ? '#15803d' : '#b91c1c'}; font-weight:800;">${ok ? '✅' : '❌'} ${chosen}</td><td><strong>Kunci: ${kunci}</strong><br/>${q.Pembahasan || ''}</td></tr>`;
+      tbody.innerHTML += `<tr><td style="text-align:center;">${i + 1}</td><td>${q.Pertanyaan}</td><td style="color:${ok ? '#15803d' : '#b91c1c'}; font-weight:800;">${ok ? '✅' : '❌'} ${chosen}</td><td><strong>Kunci: ${kunci}</strong><br/>${q.Pembahasan || ''}</td></tr>`;
     });
 
     const nilai = Math.round((benar / currentQuizList.length) * 100);
     const sisaStr = `${Math.floor(remainingSeconds / 60)}m ${remainingSeconds % 60}d`;
     document.getElementById("finalScore").textContent = nilai;
-    document.getElementById("resultGreeting").textContent = `Selamat, ${stu.Nama}!`;
-    document.getElementById("resultSummary").textContent = `Kelas ${stu.Kelas} • ${ev.mapel} (${benar}/${currentQuizList.length} benar)`;
+    document.getElementById("resultGreeting").textContent = `${stu.Nama} (Kelas ${stu.Kelas})`;
+    document.getElementById("resultSummary").textContent = `Mapel: ${ev.mapel} (${ev.labelBab}) • Skor: ${benar}/${currentQuizList.length} benar (Nilai: ${nilai})`;
 
     rekapNilaiData.push({
       Timestamp: new Date().toLocaleString("id-ID"),
@@ -1325,31 +1623,51 @@
   }
 
   // ==========================================================
-  // GURU CONTROLS
+  // GURU CONTROLS (MENU KARTU BERJEJER + KEMBALI KE DASHBOARD)
   // ==========================================================
   function setupGuruControls(allowedK, allowedM) {
-    const fill = (id, arr, prefix = "", all = false) => {
+    const fill = (id, arr, prefix = "", all = false, allLabel = "Semua Ampuan") => {
       const el = document.getElementById(id);
+      if (!el) return;
+      const prevVal = el.value;
       el.innerHTML = "";
-      if (all && arr.length > 1) el.innerHTML += `<option value="ALL">Semua Ampuan</option>`;
+      if (all && arr.length > 1) el.innerHTML += `<option value="ALL">${allLabel} (${arr.length})</option>`;
       arr.forEach(x => el.innerHTML += `<option value="${x}">${prefix}${x}</option>`);
+      if (prevVal && [...el.options].some(o => o.value === prevVal)) {
+        el.value = prevVal;
+      }
     };
     fill("guruCrudStudentKelas", allowedK, "Kelas ", false);
-    fill("guruFilterSoalKelas", allowedK, "Kelas ", true);
-    fill("guruFilterSoalMapel", allowedM, "", true);
-    fill("guruRekapKelas", allowedK, "Kelas ", true);
-    fill("guruRekapMapel", allowedM, "", true);
+    fill("guruFilterSoalKelas", allowedK, "Kelas ", true, "Semua Kelas Ampuan");
+    fill("guruFilterSoalMapel", allowedM, "", true, "Semua Mapel Ampuan");
+    fill("guruRekapKelas", allowedK, "Kelas ", true, "Semua Kelas Ampuan");
+    fill("guruRekapMapel", allowedM, "", true, "Semua Mapel Ampuan");
     fill("guruRaportKelas", allowedK, "Kelas ", false);
+    fill("guruRaportMapel", allowedM, "", true, "Semua Mapel Ampuan");
   }
 
-  function switchGuruTab(tab) {
+  function backToGuruMenuCards() {
+    closeSoalForm();
+    document.getElementById("guruMenuCards").classList.remove("hidden");
+    document.getElementById("guruContentArea").classList.add("hidden");
+  }
+
+  function openGuruCardSection(tab) {
     if (!currentSession || currentSession.role !== "Guru") return;
+    const titles = {
+      siswa: "👨‍🎓 Kelola Data Siswa Ampuan",
+      soal: "📝 Bank Soal Ampuan",
+      rekap: "📊 Rekap Nilai per Mata Pelajaran",
+      raport: "🎓 Raport Nilai Semua Mata Pelajaran"
+    };
+    document.getElementById("guruMenuCards").classList.add("hidden");
+    document.getElementById("guruContentArea").classList.remove("hidden");
+    document.getElementById("guruActiveSectionTitle").textContent = titles[tab] || "Menu Guru";
+
     ["siswa", "soal", "rekap", "raport"].forEach(t => {
       document.getElementById("guruTab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.add("hidden");
-      document.getElementById("guruNavBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove("active");
     });
     document.getElementById("guruTab" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove("hidden");
-    document.getElementById("guruNavBtn" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add("active");
 
     if (tab === "siswa") renderGuruStudentTable();
     if (tab === "soal") renderGuruSoalTable();
@@ -1367,8 +1685,8 @@
     tbody.innerHTML = "";
     list.forEach((s, idx) => {
       tbody.innerHTML += `<tr><td>${idx + 1}</td><td>Kelas ${s.Kelas}</td><td><strong>${s.Nama}</strong></td><td>
-        <button class="btn btn-outline btn-sm" onclick="editStudentRow('${s.Nama.replace(/'/g, "\\'")}', 'GURU')">✏️</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteStudentRow('${s.Nama.replace(/'/g, "\\'")}', '${s.Kelas}', 'GURU')">🗑️</button>
+        <button class="btn btn-outline btn-sm" onclick="editStudentRow('${s.Nama.replace(/'/g, "\'")}', 'GURU')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudentRow('${s.Nama.replace(/'/g, "\'")}', '${s.Kelas}', 'GURU')">🗑️</button>
       </td></tr>`;
     });
   }
@@ -1393,10 +1711,10 @@
 
     const filtered = questionBank.filter(q =>
       allowedK.includes(String(q.Kelas).trim()) &&
-      allowedM.includes(q.Mapel.trim()) &&
+      matchMapelName(q.Mapel, allowedM) &&
       (kSel === "ALL" || String(q.Kelas).trim() === kSel) &&
-      (mSel === "ALL" || q.Mapel.trim() === mSel) &&
-      (q.Pertanyaan.toLowerCase().includes(kw) || q.Bab.toLowerCase().includes(kw))
+      (mSel === "ALL" || String(q.Mapel).trim().toLowerCase() === mSel.toLowerCase()) &&
+      (String(q.Pertanyaan || "").toLowerCase().includes(kw) || String(q.Bab || "").toLowerCase().includes(kw))
     );
     renderSoalRows("guruSoalTableBody", filtered, "GURU");
   }
@@ -1410,14 +1728,14 @@
 
     const filtered = rekapNilaiData.filter(r =>
       allowedK.includes(String(r.Kelas).trim()) &&
-      allowedM.includes(String(r.Mapel).trim()) &&
+      matchMapelName(r.Mapel, allowedM) &&
       (kSel === "ALL" || String(r.Kelas).trim() === kSel) &&
-      (mSel === "ALL" || String(r.Mapel).trim() === mSel)
+      (mSel === "ALL" || String(r.Mapel).trim().toLowerCase() === mSel.toLowerCase())
     );
     const tbody = document.getElementById("guruRekapTableBody");
     tbody.innerHTML = "";
     filtered.forEach(r => {
-      tbody.innerHTML += `<tr><td>${r.Timestamp}</td><td>Kelas ${r.Kelas}</td><td><strong>${r.Nama_Siswa}</strong></td><td>${r.Mapel}</td><td>${r.Bab}</td><td>${r.Benar}/${r.Total_Soal}</td><td><strong>${r.Nilai}</strong></td></tr>`;
+      tbody.innerHTML += `<tr><td>${r.Timestamp}</td><td style="text-align:center;">Kelas ${r.Kelas}</td><td><strong>${r.Nama_Siswa}</strong></td><td>${r.Mapel}</td><td>${r.Bab}</td><td style="text-align:center;">${r.Benar}/${r.Total_Soal}</td><td style="text-align:center;"><strong>${r.Nilai}</strong></td></tr>`;
     });
   }
 
@@ -1425,11 +1743,14 @@
     if (!currentSession || currentSession.role !== "Guru") return;
     const kelas = document.getElementById("guruRaportKelas").value;
     const allowedM = getAllowedMapelsForGuru(currentSession.account);
-    buildRaportTable("guruRaportThead", "guruRaportTableBody", kelas, allowedM);
+    const mSelEl = document.getElementById("guruRaportMapel");
+    const mSel = mSelEl ? mSelEl.value : "ALL";
+    const targetMapels = (!mSel || mSel === "ALL") ? allowedM : allowedM.filter(m => m.toLowerCase() === mSel.toLowerCase());
+    buildRaportTable("guruRaportThead", "guruRaportTableBody", kelas, allowedM, targetMapels);
   }
 
   // ==========================================================
-  // ADMIN CONTROLS
+  // ADMIN CONTROLS (MENU KARTU BERJEJER + KEMBALI KE DASHBOARD)
   // ==========================================================
   function setupAdminControls() {
     if (!currentSession || currentSession.role !== "Admin") return;
@@ -1449,14 +1770,31 @@
     fill("adminRekapMapel", allMapels, "", true);
   }
 
-  function switchAdminTab(tab) {
+  function backToAdminMenuCards() {
+    closeSoalForm();
+    document.getElementById("adminMenuCards").classList.remove("hidden");
+    document.getElementById("adminContentArea").classList.add("hidden");
+  }
+
+  function openAdminCardSection(tab) {
     if (!currentSession || currentSession.role !== "Admin") return;
+    const titles = {
+      mapel: "⏱️ Jadwal Akses, Timer & Jumlah Soal per Mapel",
+      sumatif: "📋 Konfigurasi Asesmen Akhir Sumatif",
+      staff: "👥 Kelola Akun Guru & Admin",
+      siswa: "👨‍🎓 Kelola Data Siswa Semua Kelas",
+      soal: "📝 Kelola Bank Soal Madrasah",
+      rekap: "📊 Rekap Nilai & Raport Semua Mapel",
+      sheets: "🔗 Koneksi Database Google Sheets"
+    };
+    document.getElementById("adminMenuCards").classList.add("hidden");
+    document.getElementById("adminContentArea").classList.remove("hidden");
+    document.getElementById("adminActiveSectionTitle").textContent = titles[tab] || "Menu Admin";
+
     ["mapel", "sumatif", "staff", "siswa", "soal", "rekap", "sheets"].forEach(t => {
       document.getElementById("adminTab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.add("hidden");
-      document.getElementById("adminNavBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove("active");
     });
     document.getElementById("adminTab" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove("hidden");
-    document.getElementById("adminNavBtn" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add("active");
 
     if (tab === "mapel") { loadSingleMapelConfigForm(); renderMapelConfigSummary(); }
     if (tab === "sumatif") { renderSumatifBabChecklist(); renderSumatifListTable(); }
@@ -1600,8 +1938,8 @@
     tbody.innerHTML = "";
     list.forEach((s, idx) => {
       tbody.innerHTML += `<tr><td>${idx + 1}</td><td>Kelas ${s.Kelas}</td><td><strong>${s.Nama}</strong></td><td>
-        <button class="btn btn-outline btn-sm" onclick="editStudentRow('${s.Nama.replace(/'/g, "\\'")}', 'ADMIN')">✏️</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteStudentRow('${s.Nama.replace(/'/g, "\\'")}', '${s.Kelas}', 'ADMIN')">🗑️</button>
+        <button class="btn btn-outline btn-sm" onclick="editStudentRow('${s.Nama.replace(/'/g, "\'")}', 'ADMIN')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudentRow('${s.Nama.replace(/'/g, "\'")}', '${s.Kelas}', 'ADMIN')">🗑️</button>
       </td></tr>`;
     });
   }
@@ -1639,10 +1977,19 @@
     const tbody = document.getElementById("adminRekapTableBody");
     tbody.innerHTML = "";
     filtered.forEach(r => {
-      tbody.innerHTML += `<tr><td>${r.Timestamp}</td><td>Kelas ${r.Kelas}</td><td><strong>${r.Nama_Siswa}</strong></td><td>${r.Mapel}</td><td>${r.Bab}</td><td>${r.Benar}/${r.Total_Soal}</td><td><strong>${r.Nilai}</strong></td></tr>`;
+      tbody.innerHTML += `<tr><td>${r.Timestamp}</td><td style="text-align:center;">Kelas ${r.Kelas}</td><td><strong>${r.Nama_Siswa}</strong></td><td>${r.Mapel}</td><td>${r.Bab}</td><td style="text-align:center;">${r.Benar}/${r.Total_Soal}</td><td style="text-align:center;"><strong>${r.Nilai}</strong></td></tr>`;
     });
+
     const raportKelas = kSel === "ALL" ? "1" : kSel;
-    buildRaportTable("adminRaportThead", "adminRaportTableBody", raportKelas, getAllAvailableMapels());
+    const allMapels = getAllAvailableMapels();
+    const targetMapels = mSel === "ALL" ? allMapels : [mSel];
+
+    const headingEl = document.getElementById("adminRaportSectionHeading");
+    if (headingEl) {
+      headingEl.textContent = mSel === "ALL" ? "Raport Semua Mapel" : `Raport Mata Pelajaran: ${mSel}`;
+    }
+
+    buildRaportTable("adminRaportThead", "adminRaportTableBody", raportKelas, targetMapels, targetMapels);
   }
 
   async function saveGasUrl() {
@@ -1651,6 +1998,113 @@
     localStorage.setItem("pb_gas_url", GAS_WEB_APP_URL);
     await syncFromGoogleSheets();
     alert("URL Google Sheets berhasil disimpan!");
+  }
+
+  // ==========================================================
+  // PENGESAHAN QR CODE & CETAK RAPI A4
+  // ==========================================================
+  function getWaliKelasName(kelas) {
+    const kStr = String(kelas || "").trim();
+    const waliAllMapel = usersData.find(u => {
+      if (String(u.Role || "").trim().toLowerCase() !== "guru") return false;
+      const isMapelAll = String(u.Mapel || "").trim().toUpperCase() === "ALL";
+      if (!isMapelAll) return false;
+      const kList = parseCsvList(u.Kelas, ALL_CLASSES);
+      return kList.includes(kStr);
+    });
+    if (waliAllMapel) return waliAllMapel.Nama;
+
+    const fallbackGuru = usersData.find(u => {
+      if (String(u.Role || "").trim().toLowerCase() !== "guru") return false;
+      const kList = parseCsvList(u.Kelas, ALL_CLASSES);
+      return kList.includes(kStr);
+    });
+    return fallbackGuru ? fallbackGuru.Nama : "Wali Kelas " + kStr;
+  }
+
+  function renderValidationQrSignature(containerId, kelas, docTitle) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const nowStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    const waliName = getWaliKelasName(kelas);
+    const uid = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const qrLeftId = containerId + "_qr_wali";
+    const qrRightId = containerId + "_qr_kamad";
+
+    container.innerHTML = `
+      <div class="qr-sign-grid">
+        <div class="qr-sign-box">
+          <div>Mengetahui,</div>
+          <div><strong>Kepala Madrasah</strong></div>
+          <div id="${qrRightId}" class="qr-code-holder"></div>
+          <div style="font-weight:900; text-decoration:underline;">${KEPALA_MADRASAH_NAMA}</div>
+          <div style="font-size:0.75rem; color:#475569;">Validasi Digital • ID: ${uid}-KM</div>
+        </div>
+        <div class="qr-sign-box">
+          <div>Kudus, ${nowStr}</div>
+          <div><strong>Wali Kelas ${kelas}</strong></div>
+          <div id="${qrLeftId}" class="qr-code-holder"></div>
+          <div style="font-weight:900; text-decoration:underline;">${waliName}</div>
+          <div style="font-size:0.75rem; color:#475569;">Validasi Digital • ID: ${uid}-WK</div>
+        </div>
+      </div>
+    `;
+
+    const verifyKamadText = `SAH - MI NU Salafiyah Gondoharum | ${docTitle} | Kepala Madrasah: ${KEPALA_MADRASAH_NAMA} | Tgl: ${nowStr} | ID: ${uid}-KM`;
+    const verifyWaliText = `SAH - MI NU Salafiyah Gondoharum | ${docTitle} | Wali Kelas ${kelas}: ${waliName} | Tgl: ${nowStr} | ID: ${uid}-WK`;
+
+    if (typeof QRCode !== "undefined") {
+      new QRCode(document.getElementById(qrRightId), {
+        text: verifyKamadText,
+        width: 76,
+        height: 76,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      new QRCode(document.getElementById(qrLeftId), {
+        text: verifyWaliText,
+        width: 76,
+        height: 76,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+  function printWithValidation(mode) {
+    if (mode === "RESULT" && currentSession?.role === "Siswa") {
+      const stu = currentSession.account;
+      renderValidationQrSignature("resultPrintSignature", stu.Kelas, `Hasil Evaluasi ${stu.Nama}`);
+    } else if (mode === "GURU_REKAP") {
+      renderGuruRekapTable();
+      const k = document.getElementById("guruRekapKelas").value;
+      const m = document.getElementById("guruRekapMapel").value;
+      const kelasLabel = k === "ALL" ? currentSession.account.Kelas : k;
+      const mapelLabel = m === "ALL" ? "SEMUA MAPEL AMPUAN" : `MAPEL ${m.toUpperCase()}`;
+      document.getElementById("guruRekapPrintSubtitle").textContent =
+        `REKAPITULASI NILAI EVALUASI KELAS ${kelasLabel} • ${mapelLabel}`;
+      renderValidationQrSignature("guruRekapPrintSignature", kelasLabel, `Rekap Nilai Kelas ${kelasLabel} (${mapelLabel})`);
+    } else if (mode === "GURU_RAPORT") {
+      renderGuruRaportTable();
+      const k = document.getElementById("guruRaportKelas").value;
+      const mEl = document.getElementById("guruRaportMapel");
+      const m = mEl ? mEl.value : "ALL";
+      const mapelLabel = (!m || m === "ALL") ? "SEMUA MAPEL AMPUAN" : `MAPEL ${m.toUpperCase()}`;
+      document.getElementById("guruRaportPrintSubtitle").textContent = `RAPORT HASIL BELAJAR ${mapelLabel} - KELAS ${k}`;
+      renderValidationQrSignature("guruRaportPrintSignature", k, `Raport ${mapelLabel} Kelas ${k}`);
+    } else if (mode === "ADMIN_REKAP") {
+      renderAdminRekapAndRaport();
+      const k = document.getElementById("adminRekapKelas").value;
+      const m = document.getElementById("adminRekapMapel").value;
+      const kelasLabel = k === "ALL" ? "1" : k;
+      const mapelLabel = m === "ALL" ? "SEMUA MATA PELAJARAN" : `MATA PELAJARAN ${m.toUpperCase()}`;
+      document.getElementById("adminRekapPrintSubtitle").textContent =
+        `REKAPITULASI NILAI & RAPORT - KELAS ${k === "ALL" ? "SEMUA KELAS" : k} • ${mapelLabel}`;
+      renderValidationQrSignature("adminRekapPrintSignature", kelasLabel, `Laporan Nilai & Raport Kelas ${kelasLabel} (${mapelLabel})`);
+    }
+
+    setTimeout(() => {
+      window.print();
+    }, 180);
   }
 
   // ==========================================================
@@ -1730,7 +2184,7 @@
     const kelas = document.getElementById("formSoalKelas").value;
     const mapel = document.getElementById("formSoalMapelSelect").value;
     if (callerRole === "GURU") {
-      if (!getAllowedClassesForGuru(currentSession.account).includes(String(kelas)) || !getAllowedMapelsForGuru(currentSession.account).includes(mapel)) {
+      if (!getAllowedClassesForGuru(currentSession.account).includes(String(kelas)) || !matchMapelName(mapel, getAllowedMapelsForGuru(currentSession.account))) {
         alert("Kelas atau Mapel di luar hak akses ampu Anda!");
         return;
       }
@@ -1777,26 +2231,41 @@
     });
   }
 
-  function buildRaportTable(theadId, tbodyId, kelas, allowedM) {
-    const allMapels = getAllAvailableMapels();
+  function buildRaportTable(theadId, tbodyId, kelas, allowedM, displayMapels = null) {
+    const displayedMapels = (displayMapels && displayMapels.length > 0) ? displayMapels : getAllAvailableMapels();
     const students = usersData.filter(u => u.Role === "Siswa" && String(u.Kelas) === String(kelas));
-    document.getElementById(theadId).innerHTML = `<tr><th>No</th><th>Nama Siswa</th>${allMapels.map(m => `<th>${m}</th>`).join("")}<th>Rata-Rata</th></tr>`;
+    const mapelColsWidth = (68 / (displayedMapels.length + 1)).toFixed(2);
+    const colgroupHtml = `<colgroup>
+      <col style="width: 5%;" />
+      <col style="width: 27%;" />
+      ${displayedMapels.map(() => `<col style="width: ${mapelColsWidth}%;" />`).join("")}
+      <col style="width: ${mapelColsWidth}%;" />
+    </colgroup>`;
+
+    const theadEl = document.getElementById(theadId);
+    const tableEl = theadEl.parentElement;
+    const oldCol = tableEl.querySelector("colgroup");
+    if (oldCol) oldCol.remove();
+    tableEl.insertAdjacentHTML("afterbegin", colgroupHtml);
+
+    const isSingleMapel = displayedMapels.length === 1;
+    theadEl.innerHTML = `<tr><th>No</th><th>Nama Siswa</th>${displayedMapels.map(m => `<th title="${m}">${isSingleMapel ? m : (m.length > 8 ? m.substring(0, 7) + "." : m)}</th>`).join("")}<th>Rata2</th></tr>`;
     const tbody = document.getElementById(tbodyId);
     tbody.innerHTML = "";
     students.forEach((s, idx) => {
       let sum = 0, count = 0;
-      const cells = allMapels.map(m => {
-        if (!allowedM.includes(m)) return `<td style="background:#f8fafc; color:#cbd5e1;">🔒</td>`;
-        const recs = rekapNilaiData.filter(r => String(r.Kelas) === String(kelas) && r.Nama_Siswa.toLowerCase() === s.Nama.toLowerCase() && r.Mapel.trim() === m);
+      const cells = displayedMapels.map(m => {
+        if (!matchMapelName(m, allowedM)) return `<td style="background:#f8fafc; color:#cbd5e1; text-align:center;">-</td>`;
+        const recs = rekapNilaiData.filter(r => String(r.Kelas).trim() === String(kelas).trim() && String(r.Nama_Siswa || "").trim().toLowerCase() === String(s.Nama || "").trim().toLowerCase() && String(r.Mapel || "").trim().toLowerCase() === m.toLowerCase());
         if (recs.length) {
           const val = Number(recs[recs.length - 1].Nilai);
           sum += val; count++;
-          return `<td><strong>${val}</strong></td>`;
+          return `<td style="text-align:center;"><strong>${val}</strong></td>`;
         }
-        return `<td style="color:#94a3b8;">-</td>`;
+        return `<td style="color:#94a3b8; text-align:center;">-</td>`;
       }).join("");
       const avg = count ? Math.round(sum / count) : "-";
-      tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${s.Nama}</strong></td>${cells}<td style="background:#f0fdfa; font-weight:900; color:#0f766e;">${avg}</td></tr>`;
+      tbody.innerHTML += `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${s.Nama}</strong></td>${cells}<td style="background:#f0fdfa; font-weight:900; color:#0f766e; text-align:center;">${avg}</td></tr>`;
     });
   }
 
@@ -1821,7 +2290,7 @@
       for (const r of rows) {
         const k = String(r.Kelas).trim();
         const m = String(r.Mapel).trim();
-        if (r.Pertanyaan && allowedK.includes(k) && allowedM.includes(m)) {
+        if (r.Pertanyaan && allowedK.includes(k) && matchMapelName(m, allowedM)) {
           const obj = {
             ID_Soal: "SOAL-" + Math.random().toString(36).substr(2, 6),
             Kelas: k, Mapel: m, Bab: r.Bab || "Umum",
