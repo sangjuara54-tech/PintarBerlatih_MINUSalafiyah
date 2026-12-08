@@ -567,7 +567,8 @@
   <section id="viewGuruDashboard" class="card hidden">
     <div class="no-print" style="margin-bottom:14px;">
       <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">👩‍🏫 Dashboard Guru</h2>
-      <p id="guruUserSubtitle" style="font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
+      <p id="guruUserSubtitle" class="hidden" style="font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
+      <div id="guruAssignmentSummaryBox"></div>
     </div>
 
     <!-- GRID KARTU MENU GURU -->
@@ -624,7 +625,7 @@
         </div>
 
         <div class="form-grid">
-          <div class="form-group"><label>Filter Kelas Ampuan</label><select id="guruFilterSoalKelas" onchange="renderGuruSoalTable()"></select></div>
+          <div class="form-group"><label>Filter Kelas Ampuan</label><select id="guruFilterSoalKelas" onchange="syncGuruDependentMapelDropdown('guruFilterSoalKelas', 'guruFilterSoalMapel'); renderGuruSoalTable();"></select></div>
           <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruFilterSoalMapel" onchange="renderGuruSoalTable()"></select></div>
           <div class="form-group"><label>Cari Pertanyaan / Bab</label><input type="text" id="guruFilterSoalSearch" onkeyup="renderGuruSoalTable()" placeholder="Ketik kata kunci..." /></div>
         </div>
@@ -643,7 +644,7 @@
           <p id="guruRekapPrintSubtitle">REKAPITULASI NILAI EVALUASI MURID</p>
         </div>
         <div class="form-grid no-print">
-          <div class="form-group"><label>Pilih Kelas Ampuan</label><select id="guruRekapKelas" onchange="renderGuruRekapTable()"></select></div>
+          <div class="form-group"><label>Pilih Kelas Ampuan</label><select id="guruRekapKelas" onchange="syncGuruDependentMapelDropdown('guruRekapKelas', 'guruRekapMapel'); renderGuruRekapTable();"></select></div>
           <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruRekapMapel" onchange="renderGuruRekapTable()"></select></div>
           <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
             <button class="btn btn-secondary" style="flex:1;" onclick="exportRekapExcel()">📤 Excel</button>
@@ -674,7 +675,7 @@
           <p id="guruRaportPrintSubtitle">DAFTAR NILAI RAPORT LATIHAN MATA PELAJARAN AMPUAN</p>
         </div>
         <div class="form-grid no-print">
-          <div class="form-group"><label>Pilih Kelas Raport</label><select id="guruRaportKelas" onchange="renderGuruRaportTable()"></select></div>
+          <div class="form-group"><label>Pilih Kelas Raport</label><select id="guruRaportKelas" onchange="syncGuruDependentMapelDropdown('guruRaportKelas', 'guruRaportMapel'); renderGuruRaportTable();"></select></div>
           <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruRaportMapel" onchange="renderGuruRaportTable()"></select></div>
           <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
             <button class="btn btn-secondary" onclick="exportRaportExcel('GURU')">📤 Ekspor Excel</button>
@@ -814,15 +815,27 @@
         <div class="form-grid">
           <div class="form-group"><label>Peran</label><select id="adminStaffRole"><option value="Guru">Guru</option><option value="Admin">Admin</option></select></div>
           <div class="form-group"><label>Nama Staff</label><input type="text" id="adminStaffName" /></div>
-          <div class="form-group"><label>Kelas Ampuan (cth: 3, 4 atau ALL)</label><input type="text" id="adminStaffKelas" value="3, 4" /></div>
-          <div class="form-group"><label>Mapel Ampuan (cth: Matematika, Fasholatan atau ALL)</label><input type="text" id="adminStaffMapel" value="Matematika, Fasholatan" /></div>
+          <div class="form-group"><label>Kelas Ampuan (cth: 3, 5, 6 atau ALL)</label><input type="text" id="adminStaffKelas" value="3, 4" /></div>
+          <div class="form-group"><label>Mapel Ampuan (cth: 3:Bahasa Indonesia|IPAS, 5:Bahasa Arab atau ALL)</label><input type="text" id="adminStaffMapel" value="Matematika, Fasholatan" /></div>
+          <div class="form-group">
+            <label>Tugas Tambahan Wali Kelas</label>
+            <select id="adminStaffWaliKelas">
+              <option value="">Bukan Wali Kelas</option>
+              <option value="1">Wali Kelas 1</option>
+              <option value="2">Wali Kelas 2</option>
+              <option value="3">Wali Kelas 3</option>
+              <option value="4">Wali Kelas 4</option>
+              <option value="5">Wali Kelas 5</option>
+              <option value="6">Wali Kelas 6</option>
+            </select>
+          </div>
           <div class="form-group"><label>PIN Login</label><input type="text" id="adminStaffPin" value="1234" /></div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="saveStaffAccount()">➕ Tambah / Update Akun Staff</button>
 
         <div class="table-wrap" style="margin-top:12px;">
           <table class="data-table">
-            <thead><tr><th>Peran</th><th>Nama</th><th>Kelas</th><th>Mapel</th><th>PIN</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>Peran</th><th>Nama</th><th>Kelas Ampuan</th><th>Mapel Ampuan</th><th>Wali Kelas</th><th>PIN</th><th>Aksi</th></tr></thead>
             <tbody id="adminStaffTableBody"></tbody>
           </table>
         </div>
@@ -978,15 +991,15 @@
   let editingStudentCaller = null;
 
   let usersData = [
-    { Role: "Admin", Nama: "Administrator MI", Kelas: "ALL", Mapel: "ALL", PIN: "9999" },
-    { Role: "Guru", Nama: "Mokh Agus Khoirunniam, S.Pd.", Kelas: "3, 4", Mapel: "Matematika, Fasholatan", PIN: "1234" },
-    { Role: "Siswa", Nama: "Ahmad Zaki Pratama", Kelas: "1", Mapel: "", PIN: "" },
-    { Role: "Siswa", Nama: "Aisyah Humaira", Kelas: "1", Mapel: "", PIN: "" },
-    { Role: "Siswa", Nama: "Alvaro Kenzie", Kelas: "2", Mapel: "", PIN: "" },
-    { Role: "Siswa", Nama: "Akhmad Khoirul Anam", Kelas: "3", Mapel: "", PIN: "" },
-    { Role: "Siswa", Nama: "Bagas Saputra", Kelas: "4", Mapel: "", PIN: "" },
-    { Role: "Siswa", Nama: "Dimas Arya", Kelas: "5", Mapel: "", PIN: "" },
-    { Role: "Siswa", Nama: "Arkananta Putra", Kelas: "6", Mapel: "", PIN: "" }
+    { Role: "Admin", Nama: "Administrator MI", Kelas: "ALL", Mapel: "ALL", PIN: "9999", Wali_Kelas: "" },
+    { Role: "Guru", Nama: "Mokh Agus Khoirunniam, S.Pd.", Kelas: "3, 5, 6", Mapel: "3:Bahasa Indonesia|IPAS|Pendidikan Pancasila, 5:Bahasa Arab, 6:Ke NU an", PIN: "1234", Wali_Kelas: "3" },
+    { Role: "Siswa", Nama: "Ahmad Zaki Pratama", Kelas: "1", Mapel: "", PIN: "", Wali_Kelas: "" },
+    { Role: "Siswa", Nama: "Aisyah Humaira", Kelas: "1", Mapel: "", PIN: "", Wali_Kelas: "" },
+    { Role: "Siswa", Nama: "Alvaro Kenzie", Kelas: "2", Mapel: "", PIN: "", Wali_Kelas: "" },
+    { Role: "Siswa", Nama: "Akhmad Khoirul Anam", Kelas: "3", Mapel: "", PIN: "", Wali_Kelas: "" },
+    { Role: "Siswa", Nama: "Bagas Saputra", Kelas: "4", Mapel: "", PIN: "", Wali_Kelas: "" },
+    { Role: "Siswa", Nama: "Dimas Arya", Kelas: "5", Mapel: "", PIN: "", Wali_Kelas: "" },
+    { Role: "Siswa", Nama: "Arkananta Putra", Kelas: "6", Mapel: "", PIN: "", Wali_Kelas: "" }
   ];
 
   let questionBank = [
@@ -1047,8 +1060,7 @@
     } else if (currentSession.role === "Guru") {
       const allowedK = getAllowedClassesForGuru(currentSession.account);
       const allowedM = getAllowedMapelsForGuru(currentSession.account);
-      document.getElementById("guruUserSubtitle").textContent =
-        `${currentSession.account.Nama} • Kelas Ampuan: ${allowedK.join(", ") || "-"} • Mapel Ampuan: ${allowedM.join(", ") || "-"}`;
+      renderGuruAssignmentSummaryCard(currentSession.account);
       setupGuruControls(allowedK, allowedM);
       renderGuruStudentTable();
       renderGuruSoalTable();
@@ -1085,7 +1097,8 @@
             Nama: String(u.Nama ?? u.nama ?? "").trim(),
             Kelas: String(u.Kelas ?? u.kelas ?? "").trim(),
             Mapel: String(u.Mapel ?? u.mapel ?? u.Kode_Mapel ?? u.Mata_Pelajaran ?? "").trim(),
-            PIN: String(u.PIN ?? u.pin ?? "").trim()
+            PIN: String(u.PIN ?? u.pin ?? "").trim(),
+            Wali_Kelas: String(u.Wali_Kelas ?? u.wali_kelas ?? u.Tugas_Tambahan ?? u.tugas_tambahan ?? "").trim()
           }));
           if (currentSession?.account) {
             const updatedAcc = usersData.find(u =>
@@ -1152,23 +1165,127 @@
     return allowedList.some(m => String(m || "").trim().toLowerCase() === cleanTarget);
   }
 
-  function getAllowedClassesForGuru(account) {
-    const raw = getUserKelasRaw(account);
-    if (!raw) return [];
-    if (raw.toUpperCase() === "ALL") return ALL_CLASSES;
-    return raw.split(/[,;|]+/).map(s => s.trim()).filter(Boolean);
+  function parseGuruAssignments(account) {
+    const rawKelas = getUserKelasRaw(account);
+    const rawMapel = getUserMapelRaw(account);
+    const available = getAllAvailableMapels();
+    const canonicalize = (name) => {
+      const clean = String(name || "").trim();
+      const found = available.find(a => a.toLowerCase() === clean.toLowerCase());
+      return found || clean;
+    };
+
+    const classMap = {};
+    const isKelasAll = rawKelas.toUpperCase() === "ALL";
+    const baseClasses = isKelasAll
+      ? [...ALL_CLASSES]
+      : rawKelas.split(/[,;|]+/).map(s => s.trim()).filter(Boolean);
+
+    if (rawMapel.includes(":")) {
+      const entries = rawMapel.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+      entries.forEach(entry => {
+        const colonIdx = entry.indexOf(":");
+        if (colonIdx > -1) {
+          const kPart = entry.slice(0, colonIdx).trim();
+          const mPart = entry.slice(colonIdx + 1).trim();
+          const targetClasses = kPart.toUpperCase() === "ALL"
+            ? [...ALL_CLASSES]
+            : kPart.split(/[&/]+/).map(s => s.trim()).filter(Boolean);
+          const mList = mPart.toUpperCase() === "ALL"
+            ? [...available]
+            : mPart.split(/[|+]+/).map(s => canonicalize(s)).filter(Boolean);
+          targetClasses.forEach(k => {
+            if (!classMap[k]) classMap[k] = [];
+            mList.forEach(m => {
+              if (!classMap[k].some(x => x.toLowerCase() === m.toLowerCase())) {
+                classMap[k].push(m);
+              }
+            });
+          });
+        } else {
+          const m = canonicalize(entry);
+          baseClasses.forEach(k => {
+            if (!classMap[k]) classMap[k] = [];
+            if (!classMap[k].some(x => x.toLowerCase() === m.toLowerCase())) classMap[k].push(m);
+          });
+        }
+      });
+    } else {
+      const globalMapels = !rawMapel
+        ? []
+        : (rawMapel.toUpperCase() === "ALL"
+            ? [...available]
+            : rawMapel.split(/[,;|]+/).map(s => canonicalize(s)).filter(Boolean));
+      baseClasses.forEach(k => {
+        classMap[k] = [...globalMapels];
+      });
+    }
+
+    const classes = Object.keys(classMap).length > 0
+      ? Object.keys(classMap).sort((a, b) => Number(a) - Number(b))
+      : baseClasses;
+    const allMapelsSet = [];
+    classes.forEach(k => {
+      (classMap[k] || []).forEach(m => {
+        if (!allMapelsSet.some(x => x.toLowerCase() === m.toLowerCase())) allMapelsSet.push(m);
+      });
+    });
+
+    return { classMap, classes, allMapels: allMapelsSet };
   }
 
-  function getAllowedMapelsForGuru(account) {
-    const raw = getUserMapelRaw(account);
-    if (!raw) return [];
-    if (raw.toUpperCase() === "ALL") return getAllAvailableMapels();
-    const parts = raw.split(/[,;|]+/).map(s => s.trim()).filter(Boolean);
-    const available = getAllAvailableMapels();
-    return parts.map(p => {
-      const canonical = available.find(a => a.toLowerCase() === p.toLowerCase());
-      return canonical || p;
-    });
+  function getAllowedClassesForGuru(account) {
+    return parseGuruAssignments(account).classes;
+  }
+
+  function getAllowedMapelsForGuru(account, kelasFilter = "ALL") {
+    const parsed = parseGuruAssignments(account);
+    if (kelasFilter && kelasFilter !== "ALL") {
+      return parsed.classMap[String(kelasFilter).trim()] || [];
+    }
+    return parsed.allMapels;
+  }
+
+  function isGuruAllowedForClassMapel(account, kelas, mapel) {
+    const kStr = String(kelas || "").trim();
+    const mStr = String(mapel || "").trim().toLowerCase();
+    const parsed = parseGuruAssignments(account);
+    const allowedInClass = parsed.classMap[kStr] || [];
+    return allowedInClass.some(m => m.toLowerCase() === mStr);
+  }
+
+  function renderGuruAssignmentSummaryCard(account) {
+    const box = document.getElementById("guruAssignmentSummaryBox");
+    if (!box || !account) return;
+    const parsed = parseGuruAssignments(account);
+    const wkRaw = String(account.Wali_Kelas ?? account.wali_kelas ?? account.Tugas_Tambahan ?? "").trim();
+    const waliBadge = wkRaw
+      ? `<span class="badge" style="background:#dcfce7; color:#14532d; border:1px solid #86efac;">🏅 Tugas Tambahan: Wali Kelas ${wkRaw.replace(/kelas/gi, "").trim()}</span>`
+      : "";
+
+    const rowsHtml = parsed.classes.map(k => {
+      const mList = parsed.classMap[k] || [];
+      const mText = mList.length === getAllAvailableMapels().length
+        ? "Semua Mata Pelajaran"
+        : (mList.join(", ") || "-");
+      return `<div style="display:flex; align-items:baseline; gap:8px; padding:5px 0; border-bottom:1px dashed #cbd5e1; font-size:0.86rem;">
+        <span class="badge" style="background:var(--primary); color:white; flex-shrink:0;">Kelas ${k}</span>
+        <span style="font-weight:700; color:#1e293b;">${mText}</span>
+      </div>`;
+    }).join("");
+
+    box.innerHTML = `
+      <div style="background:linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%); border:2px solid #99f6e4; border-radius:14px; padding:12px 16px; margin-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <strong style="font-size:0.95rem; color:var(--primary-dark);">👤 ${account.Nama}</strong>
+          ${waliBadge}
+        </div>
+        <div style="font-size:0.76rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:4px;">
+          📚 Rincian Kelas & Mata Pelajaran yang Diampu:
+        </div>
+        ${rowsHtml || '<div style="font-size:0.84rem; color:#64748b;">Belum ada kelas/mapel ampuan yang diatur.</div>'}
+      </div>
+    `;
   }
 
   function hideAllViews() {
@@ -1267,8 +1384,7 @@
       document.getElementById("viewGuruDashboard").classList.remove("hidden");
       const allowedK = getAllowedClassesForGuru(selectedAccount);
       const allowedM = getAllowedMapelsForGuru(selectedAccount);
-      document.getElementById("guruUserSubtitle").textContent =
-        `${selectedAccount.Nama} • Kelas Ampuan: ${allowedK.join(", ")} • Mapel Ampuan: ${allowedM.join(", ")}`;
+      renderGuruAssignmentSummaryCard(selectedAccount);
       setupGuruControls(allowedK, allowedM);
       backToGuruMenuCards();
     } else if (selectedAccount.Role === "Admin") {
@@ -1690,9 +1806,9 @@
     document.getElementById("guruTab" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove("hidden");
 
     if (tab === "siswa") renderGuruStudentTable();
-    if (tab === "soal") renderGuruSoalTable();
-    if (tab === "rekap") renderGuruRekapTable();
-    if (tab === "raport") renderGuruRaportTable();
+    if (tab === "soal") { syncGuruDependentMapelDropdown("guruFilterSoalKelas", "guruFilterSoalMapel"); renderGuruSoalTable(); }
+    if (tab === "rekap") { syncGuruDependentMapelDropdown("guruRekapKelas", "guruRekapMapel"); renderGuruRekapTable(); }
+    if (tab === "raport") { syncGuruDependentMapelDropdown("guruRaportKelas", "guruRaportMapel"); renderGuruRaportTable(); }
   }
 
   function renderGuruStudentTable() {
@@ -1721,17 +1837,30 @@
     renderGuruStudentTable();
   }
 
+  function syncGuruDependentMapelDropdown(kelasSelectId, mapelSelectId) {
+    if (!currentSession || currentSession.role !== "Guru") return;
+    const kVal = document.getElementById(kelasSelectId).value;
+    const mEl = document.getElementById(mapelSelectId);
+    const prevVal = mEl.value;
+    const allowedM = getAllowedMapelsForGuru(currentSession.account, kVal);
+    mEl.innerHTML = "";
+    if (allowedM.length > 1) {
+      mEl.innerHTML += `<option value="ALL">Semua Mapel Ampuan (${allowedM.length})</option>`;
+    }
+    allowedM.forEach(m => mEl.innerHTML += `<option value="${m}">${m}</option>`);
+    if (prevVal && [...mEl.options].some(o => o.value === prevVal)) {
+      mEl.value = prevVal;
+    }
+  }
+
   function renderGuruSoalTable() {
     if (!currentSession || currentSession.role !== "Guru") return;
-    const allowedK = getAllowedClassesForGuru(currentSession.account);
-    const allowedM = getAllowedMapelsForGuru(currentSession.account);
     const kSel = document.getElementById("guruFilterSoalKelas").value;
     const mSel = document.getElementById("guruFilterSoalMapel").value;
     const kw = document.getElementById("guruFilterSoalSearch").value.toLowerCase();
 
     const filtered = questionBank.filter(q =>
-      allowedK.includes(String(q.Kelas).trim()) &&
-      matchMapelName(q.Mapel, allowedM) &&
+      isGuruAllowedForClassMapel(currentSession.account, q.Kelas, q.Mapel) &&
       (kSel === "ALL" || String(q.Kelas).trim() === kSel) &&
       (mSel === "ALL" || String(q.Mapel).trim().toLowerCase() === mSel.toLowerCase()) &&
       (String(q.Pertanyaan || "").toLowerCase().includes(kw) || String(q.Bab || "").toLowerCase().includes(kw))
@@ -1741,14 +1870,11 @@
 
   function renderGuruRekapTable() {
     if (!currentSession || currentSession.role !== "Guru") return;
-    const allowedK = getAllowedClassesForGuru(currentSession.account);
-    const allowedM = getAllowedMapelsForGuru(currentSession.account);
     const kSel = document.getElementById("guruRekapKelas").value;
     const mSel = document.getElementById("guruRekapMapel").value;
 
     const filtered = rekapNilaiData.filter(r =>
-      allowedK.includes(String(r.Kelas).trim()) &&
-      matchMapelName(r.Mapel, allowedM) &&
+      isGuruAllowedForClassMapel(currentSession.account, r.Kelas, r.Mapel) &&
       (kSel === "ALL" || String(r.Kelas).trim() === kSel) &&
       (mSel === "ALL" || String(r.Mapel).trim().toLowerCase() === mSel.toLowerCase())
     );
@@ -1762,11 +1888,13 @@
   function renderGuruRaportTable() {
     if (!currentSession || currentSession.role !== "Guru") return;
     const kelas = document.getElementById("guruRaportKelas").value;
-    const allowedM = getAllowedMapelsForGuru(currentSession.account);
+    const allowedMInClass = getAllowedMapelsForGuru(currentSession.account, kelas);
     const mSelEl = document.getElementById("guruRaportMapel");
     const mSel = mSelEl ? mSelEl.value : "ALL";
-    const targetMapels = (!mSel || mSel === "ALL") ? allowedM : allowedM.filter(m => m.toLowerCase() === mSel.toLowerCase());
-    buildRaportTable("guruRaportThead", "guruRaportTableBody", kelas, allowedM, targetMapels);
+    const targetMapels = (!mSel || mSel === "ALL")
+      ? allowedMInClass
+      : allowedMInClass.filter(m => m.toLowerCase() === mSel.toLowerCase());
+    buildRaportTable("guruRaportThead", "guruRaportTableBody", kelas, allowedMInClass, targetMapels);
   }
 
   // ==========================================================
@@ -1928,22 +2056,33 @@
     const tbody = document.getElementById("adminStaffTableBody");
     tbody.innerHTML = "";
     usersData.filter(u => u.Role !== "Siswa").forEach(st => {
-      tbody.innerHTML += `<tr><td><strong>${st.Role}</strong></td><td>${st.Nama}</td><td>${st.Kelas}</td><td>${st.Mapel || "ALL"}</td><td>${st.PIN}</td><td><button class="btn btn-danger btn-sm" onclick="deleteStaff('${st.Role}','${st.Nama}','${st.Kelas}')">🗑️</button></td></tr>`;
+      const wkLabel = st.Wali_Kelas ? `<span class="badge" style="background:#dcfce7; color:#14532d;">Kelas ${st.Wali_Kelas}</span>` : "-";
+      tbody.innerHTML += `<tr><td><strong>${st.Role}</strong></td><td>${st.Nama}</td><td>${st.Kelas}</td><td>${st.Mapel || "ALL"}</td><td>${wkLabel}</td><td>${st.PIN}</td><td><button class="btn btn-danger btn-sm" onclick="deleteStaff('${st.Role}','${st.Nama.replace(/'/g, "\'")}','${st.Kelas}')">🗑️</button></td></tr>`;
     });
   }
 
   async function saveStaffAccount() {
     if (!currentSession || currentSession.role !== "Admin") return;
+    const namaInput = document.getElementById("adminStaffName").value.trim();
+    if (!namaInput) return;
+    const roleInput = document.getElementById("adminStaffRole").value;
     const obj = {
-      Role: document.getElementById("adminStaffRole").value,
-      Nama: document.getElementById("adminStaffName").value.trim(),
+      Role: roleInput,
+      Nama: namaInput,
       Kelas: document.getElementById("adminStaffKelas").value.trim() || "ALL",
       Mapel: document.getElementById("adminStaffMapel").value.trim() || "ALL",
-      PIN: document.getElementById("adminStaffPin").value.trim() || "1234"
+      PIN: document.getElementById("adminStaffPin").value.trim() || "1234",
+      Wali_Kelas: roleInput === "Guru" ? document.getElementById("adminStaffWaliKelas").value.trim() : ""
     };
-    if (!obj.Nama) return;
-    usersData.push(obj);
+    const existingIdx = usersData.findIndex(u => u.Role === obj.Role && u.Nama.toLowerCase() === obj.Nama.toLowerCase());
+    if (existingIdx > -1) {
+      usersData[existingIdx] = obj;
+    } else {
+      usersData.push(obj);
+    }
     await postToGas({ action: "saveUser", data: obj });
+    document.getElementById("adminStaffName").value = "";
+    document.getElementById("adminStaffWaliKelas").value = "";
     loadAdminStaffTable();
   }
 
@@ -2027,6 +2166,18 @@
   // ==========================================================
   function getWaliKelasName(kelas) {
     const kStr = String(kelas || "").trim();
+
+    // Prioritas 1: Kolom eksplisit Wali_Kelas / Tugas_Tambahan di sheet Users
+    const explicitWali = usersData.find(u => {
+      if (String(u.Role || "").trim().toLowerCase() !== "guru") return false;
+      const wkRaw = String(u.Wali_Kelas ?? u.wali_kelas ?? u.Tugas_Tambahan ?? "").trim();
+      if (!wkRaw) return false;
+      const wkTokens = wkRaw.replace(/kelas/gi, "").split(/[,;|]+/).map(s => s.trim()).filter(Boolean);
+      return wkTokens.includes(kStr);
+    });
+    if (explicitWali) return explicitWali.Nama;
+
+    // Prioritas 2 (Cadangan jika kolom Wali_Kelas belum diisi): Guru Mapel ALL di kelas tsb
     const waliAllMapel = usersData.find(u => {
       if (String(u.Role || "").trim().toLowerCase() !== "guru") return false;
       const isMapelAll = String(u.Mapel || "").trim().toUpperCase() === "ALL";
@@ -2044,13 +2195,82 @@
     return fallbackGuru ? fallbackGuru.Nama : "Wali Kelas " + kStr;
   }
 
-  function renderValidationQrSignature(containerId, kelas, docTitle) {
+  function getGuruMapelName(kelas, mapel) {
+    const kStr = String(kelas || "").trim();
+    const mStr = String(mapel || "").trim();
+
+    if (currentSession?.role === "Guru" && currentSession?.account) {
+      if (kStr === "ALL" || isGuruAllowedForClassMapel(currentSession.account, kStr, mStr)) {
+        return currentSession.account.Nama;
+      }
+    }
+
+    // Prioritas 1: Guru yang secara eksplisit di-mapping mengajar mapel tersebut di kelas tsb (non-ALL)
+    const specificGuru = usersData.find(u => {
+      if (String(u.Role || "").trim().toLowerCase() !== "guru") return false;
+      const rawMapel = String(u.Mapel || "").trim().toUpperCase();
+      if (rawMapel === "ALL") return false;
+      if (kStr && kStr !== "ALL") {
+        return isGuruAllowedForClassMapel(u, kStr, mStr);
+      }
+      return parseGuruAssignments(u).allMapels.some(m => m.toLowerCase() === mStr.toLowerCase());
+    });
+    if (specificGuru) return specificGuru.Nama;
+
+    // Prioritas 2: Guru dengan akses ALL di kelas tersebut (misal guru kelas)
+    const generalGuru = usersData.find(u => {
+      if (String(u.Role || "").trim().toLowerCase() !== "guru") return false;
+      if (kStr && kStr !== "ALL") {
+        return isGuruAllowedForClassMapel(u, kStr, mStr);
+      }
+      return parseGuruAssignments(u).allMapels.some(m => m.toLowerCase() === mStr.toLowerCase());
+    });
+    if (generalGuru) return generalGuru.Nama;
+
+    return "Guru Mata Pelajaran " + mStr;
+  }
+
+  function renderValidationQrSignature(containerId, kelas, docTitle, options = {}) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
     const nowStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-    const waliName = getWaliKelasName(kelas);
     const uid = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    // Jika cetak per mata pelajaran: validasi hanya oleh Guru Mata Pelajaran saja
+    if (options.type === "MAPEL_ONLY") {
+      const mapelName = options.mapel || "";
+      const guruMapelName = getGuruMapelName(kelas, mapelName);
+      const qrGuruId = containerId + "_qr_gumap";
+      const kelasText = (kelas && String(kelas) !== "ALL") ? `Kelas ${kelas}` : "Semua Kelas Ampuan";
+
+      container.innerHTML = `
+        <div class="qr-sign-grid" style="grid-template-columns: 1fr 1fr;">
+          <div></div>
+          <div class="qr-sign-box">
+            <div>Kudus, ${nowStr}</div>
+            <div><strong>Guru Mata Pelajaran ${mapelName}</strong></div>
+            <div id="${qrGuruId}" class="qr-code-holder"></div>
+            <div style="font-weight:900; text-decoration:underline;">${guruMapelName}</div>
+            <div style="font-size:0.75rem; color:#475569;">Validasi Digital (${kelasText}) • ID: ${uid}-GM</div>
+          </div>
+        </div>
+      `;
+
+      const verifyGuruText = `SAH - MI NU Salafiyah Gondoharum | ${docTitle} | Guru Mapel ${mapelName} (${kelasText}): ${guruMapelName} | Tgl: ${nowStr} | ID: ${uid}-GM`;
+      if (typeof QRCode !== "undefined") {
+        new QRCode(document.getElementById(qrGuruId), {
+          text: verifyGuruText,
+          width: 76,
+          height: 76,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+      return;
+    }
+
+    // Jika cetak rekap/raport keseluruhan: tetap oleh Kepala Madrasah dan Wali Kelas
+    const waliName = getWaliKelasName(kelas);
     const qrLeftId = containerId + "_qr_wali";
     const qrRightId = containerId + "_qr_kamad";
 
@@ -2095,41 +2315,69 @@
   function printWithValidation(mode) {
     if (mode === "RESULT" && currentSession?.role === "Siswa") {
       const stu = currentSession.account;
-      renderValidationQrSignature("resultPrintSignature", stu.Kelas, `Hasil Evaluasi ${stu.Nama}`);
+      const mapel = currentSession.activeEval?.mapel || "";
+      renderValidationQrSignature("resultPrintSignature", stu.Kelas, `Hasil Evaluasi ${mapel} - ${stu.Nama}`, {
+        type: "MAPEL_ONLY",
+        mapel: mapel
+      });
     } else if (mode === "GURU_REKAP") {
       renderGuruRekapTable();
       const k = document.getElementById("guruRekapKelas").value;
       const m = document.getElementById("guruRekapMapel").value;
       const kelasLabel = k === "ALL" ? currentSession.account.Kelas : k;
-      const mapelLabel = m === "ALL" ? "SEMUA MAPEL AMPUAN" : `MAPEL ${m.toUpperCase()}`;
+      const isSingleMapel = m && m !== "ALL";
+      const mapelLabel = isSingleMapel ? `MAPEL ${m.toUpperCase()}` : "SEMUA MAPEL AMPUAN";
       document.getElementById("guruRekapPrintSubtitle").textContent =
         `REKAPITULASI NILAI EVALUASI KELAS ${kelasLabel} • ${mapelLabel}`;
-      renderValidationQrSignature("guruRekapPrintSignature", kelasLabel, `Rekap Nilai Kelas ${kelasLabel} (${mapelLabel})`);
+      renderValidationQrSignature(
+        "guruRekapPrintSignature",
+        kelasLabel,
+        `Rekap Nilai Kelas ${kelasLabel} (${mapelLabel})`,
+        isSingleMapel ? { type: "MAPEL_ONLY", mapel: m } : { type: "REKAP_FULL" }
+      );
     } else if (mode === "GURU_RAPORT") {
       renderGuruRaportTable();
       const k = document.getElementById("guruRaportKelas").value;
       const mEl = document.getElementById("guruRaportMapel");
       const m = mEl ? mEl.value : "ALL";
-      const mapelLabel = (!m || m === "ALL") ? "SEMUA MAPEL AMPUAN" : `MAPEL ${m.toUpperCase()}`;
+      const isSingleMapel = m && m !== "ALL";
+      const mapelLabel = isSingleMapel ? `MAPEL ${m.toUpperCase()}` : "SEMUA MAPEL AMPUAN";
       document.getElementById("guruRaportPrintSubtitle").textContent = `RAPORT HASIL BELAJAR ${mapelLabel} - KELAS ${k}`;
-      renderValidationQrSignature("guruRaportPrintSignature", k, `Raport ${mapelLabel} Kelas ${k}`);
+      renderValidationQrSignature(
+        "guruRaportPrintSignature",
+        k,
+        `Raport ${mapelLabel} Kelas ${k}`,
+        isSingleMapel ? { type: "MAPEL_ONLY", mapel: m } : { type: "REKAP_FULL" }
+      );
     } else if (mode === "ADMIN_REKAP") {
       renderAdminRekapTable();
       const k = document.getElementById("adminRekapKelas").value;
       const m = document.getElementById("adminRekapMapel").value;
       const kelasLabel = k === "ALL" ? "1" : k;
-      const mapelLabel = m === "ALL" ? "SEMUA MATA PELAJARAN" : `MATA PELAJARAN ${m.toUpperCase()}`;
+      const isSingleMapel = m && m !== "ALL";
+      const mapelLabel = isSingleMapel ? `MATA PELAJARAN ${m.toUpperCase()}` : "SEMUA MATA PELAJARAN";
       document.getElementById("adminRekapPrintSubtitle").textContent =
         `REKAPITULASI NILAI EVALUASI - KELAS ${k === "ALL" ? "SEMUA KELAS" : k} • ${mapelLabel}`;
-      renderValidationQrSignature("adminRekapPrintSignature", kelasLabel, `Rekap Nilai Kelas ${kelasLabel} (${mapelLabel})`);
+      renderValidationQrSignature(
+        "adminRekapPrintSignature",
+        kelasLabel,
+        `Rekap Nilai Kelas ${kelasLabel} (${mapelLabel})`,
+        isSingleMapel ? { type: "MAPEL_ONLY", mapel: m } : { type: "REKAP_FULL" }
+      );
     } else if (mode === "ADMIN_RAPORT") {
       renderAdminRaportTable();
       const k = document.getElementById("adminRaportKelas").value;
       const m = document.getElementById("adminRaportMapel").value;
-      const mapelLabel = (!m || m === "ALL") ? "SEMUA MATA PELAJARAN" : `MATA PELAJARAN ${m.toUpperCase()}`;
+      const isSingleMapel = m && m !== "ALL";
+      const mapelLabel = isSingleMapel ? `MATA PELAJARAN ${m.toUpperCase()}` : "SEMUA MATA PELAJARAN";
       document.getElementById("adminRaportPrintSubtitle").textContent =
         `RAPORT HASIL BELAJAR ${mapelLabel} - KELAS ${k}`;
-      renderValidationQrSignature("adminRaportPrintSignature", k, `Raport ${mapelLabel} Kelas ${k}`);
+      renderValidationQrSignature(
+        "adminRaportPrintSignature",
+        k,
+        `Raport ${mapelLabel} Kelas ${k}`,
+        isSingleMapel ? { type: "MAPEL_ONLY", mapel: m } : { type: "REKAP_FULL" }
+      );
     }
 
     setTimeout(() => {
@@ -2156,9 +2404,9 @@
       editingStudentOldName = null;
       editingStudentCaller = null;
     } else {
-      usersData.push({ Role: "Siswa", Nama: nama, Kelas: kelas, Mapel: "", PIN: "" });
+      usersData.push({ Role: "Siswa", Nama: nama, Kelas: kelas, Mapel: "", PIN: "", Wali_Kelas: "" });
     }
-    await postToGas({ action: "saveUser", data: { Role: "Siswa", Nama: nama, Kelas: kelas, Mapel: "", PIN: "" } });
+    await postToGas({ action: "saveUser", data: { Role: "Siswa", Nama: nama, Kelas: kelas, Mapel: "", PIN: "", Wali_Kelas: "" } });
     document.getElementById(inputId).value = "";
   }
 
@@ -2170,15 +2418,25 @@
     if (caller === "GURU") renderGuruStudentTable(); else renderAdminStudentTable();
   }
 
+  function updateFormSoalMapelsByClass() {
+    const callerRole = document.getElementById("editSoalCallerRole").value;
+    const kVal = document.getElementById("formSoalKelas").value;
+    const mSel = document.getElementById("formSoalMapelSelect");
+    const mapels = callerRole === "GURU" ? getAllowedMapelsForGuru(currentSession.account, kVal) : getAllAvailableMapels();
+    mSel.innerHTML = mapels.map(m => `<option value="${m}">${m}</option>`).join("");
+  }
+
   function openSoalForm(callerRole, soalObj = null) {
     if (!currentSession || currentSession.role !== callerRole) return;
     const classes = callerRole === "GURU" ? getAllowedClassesForGuru(currentSession.account) : ALL_CLASSES;
-    const mapels = callerRole === "GURU" ? getAllowedMapelsForGuru(currentSession.account) : getAllAvailableMapels();
 
     const kSel = document.getElementById("formSoalKelas");
     const mSel = document.getElementById("formSoalMapelSelect");
     kSel.innerHTML = classes.map(c => `<option value="${c}">Kelas ${c}</option>`).join("");
-    mSel.innerHTML = mapels.map(m => `<option value="${m}">${m}</option>`).join("");
+    kSel.onchange = updateFormSoalMapelsByClass;
+
+    document.getElementById("editSoalCallerRole").value = callerRole;
+    updateFormSoalMapelsByClass();
 
     document.getElementById("editSoalCallerRole").value = callerRole;
     document.getElementById("soalFormModal").classList.remove("hidden");
@@ -2187,6 +2445,7 @@
       document.getElementById("soalFormHeading").textContent = "Edit Soal";
       document.getElementById("editSoalId").value = soalObj.ID_Soal;
       kSel.value = soalObj.Kelas;
+      updateFormSoalMapelsByClass();
       mSel.value = soalObj.Mapel;
       document.getElementById("formSoalBab").value = soalObj.Bab;
       document.getElementById("formSoalPertanyaan").value = soalObj.Pertanyaan;
@@ -2214,8 +2473,8 @@
     const kelas = document.getElementById("formSoalKelas").value;
     const mapel = document.getElementById("formSoalMapelSelect").value;
     if (callerRole === "GURU") {
-      if (!getAllowedClassesForGuru(currentSession.account).includes(String(kelas)) || !matchMapelName(mapel, getAllowedMapelsForGuru(currentSession.account))) {
-        alert("Kelas atau Mapel di luar hak akses ampu Anda!");
+      if (!isGuruAllowedForClassMapel(currentSession.account, kelas, mapel)) {
+        alert("Kombinasi Kelas dan Mata Pelajaran tersebut di luar hak akses ampu Anda!");
         return;
       }
     }
@@ -2313,14 +2572,15 @@
     reader.onload = async function(ev) {
       const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-      const allowedK = callerRole === "GURU" ? getAllowedClassesForGuru(currentSession.account) : ALL_CLASSES;
-      const allowedM = callerRole === "GURU" ? getAllowedMapelsForGuru(currentSession.account) : getAllAvailableMapels();
       let count = 0;
 
       for (const r of rows) {
         const k = String(r.Kelas).trim();
         const m = String(r.Mapel).trim();
-        if (r.Pertanyaan && allowedK.includes(k) && matchMapelName(m, allowedM)) {
+        const isAllowed = callerRole === "GURU"
+          ? isGuruAllowedForClassMapel(currentSession.account, k, m)
+          : (ALL_CLASSES.includes(k) && matchMapelName(m, getAllAvailableMapels()));
+        if (r.Pertanyaan && isAllowed) {
           const obj = {
             ID_Soal: "SOAL-" + Math.random().toString(36).substr(2, 6),
             Kelas: k, Mapel: m, Bab: r.Bab || "Umum",
