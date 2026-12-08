@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PintarBerlatih MI NU Salafiyah Pro - Dashboard Terpisah Siswa, Guru & Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    @font-face {
+      font-family: 'LPMQ Isep Misbah';
+      src: url('https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/fonts/lpmq.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-light: #ccfbf1;
+      --secondary: #f59e0b;
+      --secondary-light: #fef3c7;
+      --accent: #2563eb;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning-bg: #fef9c3;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.14), 0 4px 10px -2px rgba(0,0,0,0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #fef9c3 100%);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container { width: 100%; max-width: 1020px; margin: 0 auto; }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #0284c7 100%);
+      color: white;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 { font-size: 1.35rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .brand p { font-size: 0.86rem; opacity: 0.92; margin-top: 2px; }
+
+    .sync-pill {
+      background: rgba(255,255,255,0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .role-badge-header {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      background: #0f172a;
+      color: #fef08a;
+    }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 14px; font-size: 0.88rem;
+      font-weight: 800; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; transition: all 0.18s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: white; }
+    .btn-secondary { background: var(--secondary); color: #451a03; }
+    .btn-warning { background: #eab308; color: #422006; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-white { background: rgba(255,255,255,0.95); color: var(--primary-dark); }
+    .btn-outline { background: white; border: 2px solid var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-lg { padding: 13px 22px; font-size: 1rem; width: 100%; }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+
+    .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .role-tab {
+      padding: 13px 10px; border-radius: 14px; border: 2px solid var(--border);
+      background: #f8fafc; font-weight: 900; font-size: 0.95rem; cursor: pointer; text-align: center;
+    }
+    .role-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .kelas-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    @media (max-width: 600px) { .kelas-grid { grid-template-columns: repeat(3, 1fr); } }
+    .kelas-btn {
+      padding: 10px 6px; border-radius: 12px; border: 2px solid var(--border);
+      background: #f8fafc; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
+    .kelas-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .sub-nav {
+      display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px; margin-bottom: 18px;
+    }
+    .sub-nav-btn {
+      padding: 8px 14px; border-radius: 10px; border: none; background: #f1f5f9;
+      font-weight: 800; font-size: 0.85rem; cursor: pointer; color: var(--muted);
+    }
+    .sub-nav-btn.active { background: var(--primary-light); color: var(--primary-dark); }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block; font-size: 0.8rem; font-weight: 800; color: var(--muted);
+      margin-bottom: 5px; text-transform: uppercase;
+    }
+    input[type="text"], input[type="password"], input[type="number"], input[type="datetime-local"], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 2px solid var(--border);
+      font-size: 0.94rem; font-weight: 700; color: var(--text); background: #f8fafc;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .schedule-banner {
+      padding: 12px 15px; border-radius: 12px; margin-bottom: 14px; font-size: 0.88rem;
+      font-weight: 700; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .schedule-open { background: var(--success-bg); border: 2px solid #86efac; color: #14532d; }
+    .schedule-locked { background: var(--danger-bg); border: 2px solid #fca5a5; color: #7f1d1d; }
+
+    .bab-checklist {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px; background: #f8fafc; border: 2px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    }
+    .bab-check-item {
+      display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .badge { background: var(--secondary-light); color: #92400e; padding: 4px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; }
+    .timer-badge { background: #0f172a; color: #38bdf8; padding: 6px 13px; border-radius: 999px; font-size: 0.95rem; font-weight: 900; }
+    .timer-badge.urgent { background: var(--danger); color: white; }
+
+    .palette-container { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .palette-btn {
+      width: 36px; height: 36px; border-radius: 9px; border: 2px solid var(--border);
+      background: #f8fafc; font-weight: 800; font-size: 0.84rem; cursor: pointer; flex-shrink: 0;
+    }
+    .palette-btn.current { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.25); }
+    .palette-btn.selected-only { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+    .palette-btn.locked { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+    .palette-btn.doubt { background: var(--warning-bg); border-color: #ca8a04; color: #854d0e; }
+
+    .question-box { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .question-text { font-size: 1.12rem; font-weight: 800; line-height: 1.6; }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .option-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      padding: 12px 15px; border-radius: 12px; border: 2px solid var(--border);
+      background: white; cursor: pointer; font-size: 0.98rem; font-weight: 700;
+    }
+    .option-letter {
+      width: 32px; height: 32px; border-radius: 8px; background: #e2e8f0;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0;
+    }
+    .option-btn.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    .option-btn.selected .option-letter { background: var(--primary); color: white; }
+    .option-btn.reveal-correct { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+    .option-btn.reveal-correct .option-letter { background: var(--success); color: white; }
+    .option-btn.reveal-wrong { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
+    .option-btn.reveal-wrong .option-letter { background: var(--danger); color: white; }
+
+    .explanation-box { border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; display: none; border: 2px solid #86efac; }
+    .quiz-nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 12px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table.data-table th, table.data-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: middle; }
+    table.data-table th { background: #f1f5f9; font-weight: 800; white-space: nowrap; }
+
+    .hidden { display: none !important; }
+    .footer-credit { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: auto; padding: 12px 0; font-weight: 700; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: white !important; padding: 0 !important; }
+      .app-header, .no-print, .sub-nav, .footer-credit { display: none !important; }
+      .container { max-width: 100% !important; }
+      .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header class="app-header">
+    <div class="brand">
+      <h1>📚 PintarBerlatih MI NNU Salafiyah</h1>
+      <p>Dashboard Terpisah Siswa, Guru & Admin • Terhubung Google Sheets</p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span class="role-badge-header" id="activeRoleBadge">Portal Masuk</span>
+      <span class="sync-pill" id="syncStatusPill">🟡 Mode Lokal / Simulasi</span>
+      <button class="btn btn-white btn-sm" onclick="syncFromGoogleSheets()">🔄 Sinkron Data</button>
+      <button id="btnLogout" class="btn btn-secondary btn-sm hidden" onclick="logoutSession()">🚪 Keluar</button>
+    </div>
+  </header>
+
+  <!-- VIEW 0: PORTAL LOGIN -->
+  <section id="viewLogin" class="card">
+    <div class="role-tabs">
+      <button type="button" class="role-tab active" id="tabLoginSiswa" onclick="switchLoginRoleTab('Siswa')">👨‍🎓 Dashboard Siswa</button>
+      <button type="button" class="role-tab" id="tabLoginGuru" onclick="switchLoginRoleTab('Guru')">👩‍🏫 Dashboard Guru</button>
+      <button type="button" class="role-tab" id="tabLoginAdmin" onclick="switchLoginRoleTab('Admin')">🛡️ Dashboard Admin</button>
+    </div>
+
+    <!-- PANEL MASUK SISWA -->
+    <div id="loginPanelSiswa">
+      <h3 style="font-size:0.98rem; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">1. Pilih Kelas Terlebih Dahulu (1 – 6)</h3>
+      <div class="kelas-grid" id="studentKelasGrid">
+        <button type="button" class="kelas-btn active" data-kelas="1" onclick="onStudentKelasPicked('1')">Kelas 1</button>
+        <button type="button" class="kelas-btn" data-kelas="2" onclick="onStudentKelasPicked('2')">Kelas 2</button>
+        <button type="button" class="kelas-btn" data-kelas="3" onclick="onStudentKelasPicked('3')">Kelas 3</button>
+        <button type="button" class="kelas-btn" data-kelas="4" onclick="onStudentKelasPicked('4')">Kelas 4</button>
+        <button type="button" class="kelas-btn" data-kelas="5" onclick="onStudentKelasPicked('5')">Kelas 5</button>
+        <button type="button" class="kelas-btn" data-kelas="6" onclick="onStudentKelasPicked('6')">Kelas 6</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="selectStudentName">2. Pilih Nama Siswa (Kelas <span id="lblStudentKelas">1</span>)</label>
+          <select id="selectStudentName"></select>
+        </div>
+        <div class="form-group">
+          <label for="selectStudentMode">3. Jenis Evaluasi</label>
+          <select id="selectStudentMode" onchange="onStudentModeChanged()">
+            <option value="LATIHAN">Latihan per Bab / Mapel</option>
+            <option value="SUMATIF">Asesmen Akhir Sumatif (Lintas Bab)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="selectStudentMapel">4. Pilih Mata Pelajaran</label>
+          <select id="selectStudentMapel" onchange="onStudentMapelChanged()"></select>
+        </div>
+        <div class="form-group" id="groupStudentBab">
+          <label for="selectStudentBab">5. Pilih Bab Materi</label>
+          <select id="selectStudentBab" onchange="updateStudentSessionInfo()"></select>
+        </div>
+      </div>
+
+      <div id="scheduleBanner" class="schedule-banner schedule-open">
+        <div>
+          <div id="scheduleStatusTitle">🟢 Status Akses Mapel: Terbuka</div>
+          <div id="scheduleStatusDetail" style="font-size:0.82rem;">Durasi: 30 Menit • Jumlah Soal Diujikan: 20 Soal (Acak)</div>
+        </div>
+        <div id="liveClockBadge" style="font-size:0.82rem; background:rgba(255,255,255,0.8); padding:5px 10px; border-radius:8px;">🕒 -</div>
+      </div>
+
+      <button id="btnStartStudentQuiz" class="btn btn-primary btn-lg" onclick="startStudentSession()">🚀 Mulai Mengerjakan Soal</button>
+    </div>
+
+    <!-- PANEL MASUK GURU / ADMIN -->
+    <div id="loginPanelStaff" class="hidden">
+      <div style="max-width:460px; margin:10px auto;">
+        <h3 id="staffLoginTitle" style="font-size:1.1rem; font-weight:900; color:var(--primary-dark); margin-bottom:12px;">Masuk Dashboard Guru</h3>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="staffNameSelect">Pilih Akun</label>
+          <select id="staffNameSelect"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="staffPinInput">PIN Akses</label>
+          <input type="password" id="staffPinInput" placeholder="Masukkan PIN..." />
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="loginStaffAccount()">🔓 Buka Dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 1: AREA PENGERJAAN SOAL SISWA -->
+  <section id="viewQuiz" class="card hidden">
+    <div class="quiz-top">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <span class="badge" id="quizMetaBadge">Kelas 1 • Matematika</span>
+        <span class="badge" style="background:#e0f2fe; color:#0369a1;" id="quizCounterBadge">Soal 1 / 20</span>
+        <span class="badge" id="quizStatusBadge" style="background:#f1f5f9; color:#475569;">Belum Dikunci</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div class="timer-badge" id="timerDisplay">⏱️ 30:00</div>
+        <button class="btn btn-outline btn-sm" onclick="confirmExitQuiz()">✖ Keluar</button>
+      </div>
+    </div>
+
+    <div class="palette-container" id="paletteContainer"></div>
+
+    <div class="question-box">
+      <div class="question-text" id="questionText">Memuat pertanyaan...</div>
+      <div style="margin-top: 10px;">
+        <button type="button" id="btnHint" class="btn btn-outline btn-sm" onclick="toggleHint()">💡 Petunjuk</button>
+      </div>
+      <div id="hintBox" style="display:none; margin-top:10px; padding:10px; background:#eff6ff; border-left:4px solid var(--accent); border-radius:8px; font-size:0.9rem; color:#1e40af;"></div>
+    </div>
+
+    <div class="options-list" id="optionsList"></div>
+
+    <div class="explanation-box" id="explanationBox">
+      <div style="font-weight:900; font-size:1rem; margin-bottom:4px;" id="explanationTitle"></div>
+      <div style="font-size:0.92rem; line-height:1.5; font-weight:600;" id="explanationBody"></div>
+    </div>
+
+    <div class="quiz-nav-grid">
+      <button class="btn btn-outline" id="btnPrev" onclick="prevQuestion()">⬅️ Previous</button>
+      <button class="btn btn-warning" id="btnRagu" onclick="toggleRagu()">❓ Ragu-ragu</button>
+      <button class="btn btn-primary" id="btnLock" onclick="lockAnswer()">🔒 Kunci Jawaban</button>
+      <button class="btn btn-accent" id="btnShowKey" onclick="revealKey()" disabled>🔑 Kunci</button>
+      <button class="btn btn-outline" id="btnContinue" onclick="nextQuestion()">Continue ➔</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: HASIL AKHIR SISWA -->
+  <section id="viewResult" class="card hidden">
+    <div style="text-align:center; margin-bottom:16px;">
+      <div style="width:110px; height:110px; border-radius:50%; background:var(--primary); color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 12px;">
+        <div style="font-size:2.1rem; font-weight:900;" id="finalScore">100</div>
+        <div style="font-size:0.75rem; font-weight:800;">NILAI</div>
+      </div>
+      <h2 id="resultGreeting" style="font-size:1.3rem; font-weight:900; color:var(--primary-dark);">Hebat!</h2>
+      <p id="resultSummary" style="color:var(--muted); font-weight:700; font-size:0.9rem;"></p>
+      <p id="cloudSubmitStatus" style="font-size:0.85rem; font-weight:800; color:var(--success); margin-top:6px;"></p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th style="width:36px;">No</th><th>Pertanyaan</th><th>Jawabanmu</th><th>Kunci & Pembahasan</th></tr>
+        </thead>
+        <tbody id="reviewTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="form-grid no-print" style="margin-top:18px;">
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+      <button class="btn btn-primary" onclick="logoutSession()">🏠 Selesai & Kembali</button>
+    </div>
+  </section>
+
+  <!-- VIEW 3A: DASHBOARD GURU (HANYA FITUR GURU, TANPA FITUR ADMIN) -->
+  <section id="viewGuruDashboard" class="card hidden">
+    <div style="margin-bottom:14px;">
+      <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">👩‍🏫 Dashboard Guru</h2>
+      <p id="guruUserSubtitle" style="font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
+    </div>
+
+    <div class="sub-nav no-print">
+      <button class="sub-nav-btn active" id="guruNavBtnSiswa" onclick="switchGuruTab('siswa')">👨‍🎓 Data Siswa</button>
+      <button class="sub-nav-btn" id="guruNavBtnSoal" onclick="switchGuruTab('soal')">📝 Bank Soal</button>
+      <button class="sub-nav-btn" id="guruNavBtnRekap" onclick="switchGuruTab('rekap')">📊 Rekap Nilai per Mapel</button>
+      <button class="sub-nav-btn" id="guruNavBtnRaport" onclick="switchGuruTab('raport')">🎓 Raport Semua Mapel</button>
+    </div>
+
+    <div id="guruTabSiswa">
+      <div class="form-grid">
+        <div class="form-group"><label>Kelas Ampuan</label><select id="guruCrudStudentKelas" onchange="renderGuruStudentTable()"></select></div>
+        <div class="form-group"><label>Nama Siswa Baru / Edit</label><input type="text" id="guruCrudStudentName" placeholder="Masukkan nama lengkap siswa..." /></div>
+        <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="saveGuruStudent()">➕ Simpan Siswa</button></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th style="width:45px;">No</th><th>Kelas</th><th>Nama Siswa</th><th style="width:150px;">Aksi</th></tr></thead>
+          <tbody id="guruStudentTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="guruTabSoal" class="hidden">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-primary btn-sm" onclick="openSoalForm('GURU')">➕ Tambah Soal Baru</button>
+        <button class="btn btn-secondary btn-sm" onclick="downloadExcelTemplate()">⬇️ Template Excel</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('excelUploadGuru').click()">📥 Import Excel</button>
+        <input type="file" id="excelUploadGuru" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event, 'GURU')" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group"><label>Filter Kelas Ampuan</label><select id="guruFilterSoalKelas" onchange="renderGuruSoalTable()"></select></div>
+        <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruFilterSoalMapel" onchange="renderGuruSoalTable()"></select></div>
+        <div class="form-group"><label>Cari Pertanyaan / Bab</label><input type="text" id="guruFilterSoalSearch" onkeyup="renderGuruSoalTable()" placeholder="Ketik kata kunci..." /></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Kelas</th><th>Mapel / Bab</th><th>Pertanyaan</th><th>Kunci</th><th style="width:130px;">Aksi</th></tr></thead>
+          <tbody id="guruSoalTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="guruTabRekap" class="hidden">
+      <div class="form-grid no-print">
+        <div class="form-group"><label>Pilih Kelas Ampuan</label><select id="guruRekapKelas" onchange="renderGuruRekapTable()"></select></div>
+        <div class="form-group"><label>Filter Mapel Ampuan</label><select id="guruRekapMapel" onchange="renderGuruRekapTable()"></select></div>
+        <div class="form-group" style="display:flex; align-items:flex-end;">
+          <button class="btn btn-secondary" style="width:100%;" onclick="exportRekapExcel()">📤 Ekspor Rekap Excel</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mata Pelajaran</th><th>Bab / Mode</th><th>Benar</th><th>Nilai</th></tr></thead>
+          <tbody id="guruRekapTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="guruTabRaport" class="hidden">
+      <div class="form-grid no-print">
+        <div class="form-group"><label>Pilih Kelas Raport</label><select id="guruRaportKelas" onchange="renderGuruRaportTable()"></select></div>
+        <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="btn btn-secondary" onclick="exportRaportExcel('GURU')">📤 Ekspor Raport Excel</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak Raport PDF</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="guruRaportThead"></thead>
+          <tbody id="guruRaportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3B: DASHBOARD ADMIN (KHUSUS ADMIN) -->
+  <section id="viewAdminDashboard" class="card hidden">
+    <div style="margin-bottom:14px;">
+      <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">🛡️ Dashboard Admin</h2>
+      <p id="adminUserSubtitle" style="font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
+    </div>
+
+    <div class="sub-nav no-print">
+      <button class="sub-nav-btn active" id="adminNavBtnMapel" onclick="switchAdminTab('mapel')">⏱️ Jadwal & Soal per Mapel</button>
+      <button class="sub-nav-btn" id="adminNavBtnSumatif" onclick="switchAdminTab('sumatif')">📋 Asesmen Sumatif</button>
+      <button class="sub-nav-btn" id="adminNavBtnStaff" onclick="switchAdminTab('staff')">👥 Akun Guru & Admin</button>
+      <button class="sub-nav-btn" id="adminNavBtnSiswa" onclick="switchAdminTab('siswa')">👨‍🎓 Data Siswa</button>
+      <button class="sub-nav-btn" id="adminNavBtnSoal" onclick="switchAdminTab('soal')">📝 Bank Soal</button>
+      <button class="sub-nav-btn" id="adminNavBtnRekap" onclick="switchAdminTab('rekap')">📊 Rekap & Raport</button>
+      <button class="sub-nav-btn" id="adminNavBtnSheets" onclick="switchAdminTab('sheets')">🔗 Google Sheets</button>
+    </div>
+
+    <div id="adminTabMapel">
+      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">
+        Jadwal Akses, Timer & Jumlah Soal Diujikan per Mata Pelajaran
+      </h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Pilih Mata Pelajaran</label><select id="cfgMapelSelect" onchange="loadSingleMapelConfigForm()"></select></div>
+        <div class="form-group"><label>Durasi Timer (Menit)</label><input type="number" id="cfgMapelDuration" min="1" max="180" value="30" /></div>
+        <div class="form-group"><label>Jumlah Soal Diujikan per Sesi</label><input type="number" id="cfgMapelQuestionCount" min="1" max="100" value="20" /></div>
+        <div class="form-group">
+          <label>Batasi Tanggal & Jam Akses?</label>
+          <select id="cfgMapelRestrict"><option value="false">Tidak (Bebas Diakses)</option><option value="true">Ya (Sesuai Tanggal & Jam)</option></select>
+        </div>
+        <div class="form-group"><label>Tanggal & Jam Mulai</label><input type="datetime-local" id="cfgMapelStart" /></div>
+        <div class="form-group"><label>Tanggal & Jam Selesai</label><input type="datetime-local" id="cfgMapelEnd" /></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveSingleMapelConfig()">💾 Simpan Pengaturan Mapel Ini</button>
+
+      <div class="table-wrap" style="margin-top:14px;">
+        <table class="data-table">
+          <thead><tr><th>Mata Pelajaran</th><th>Durasi</th><th>Jml Soal Diujikan</th><th>Jadwal Akses</th></tr></thead>
+          <tbody id="mapelConfigSummaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabSumatif" class="hidden">
+      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">
+        Konfigurasi Asesmen Akhir Sumatif (Rangkuman Beberapa Bab dalam 1 Mapel)
+      </h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Kelas</label>
+          <select id="sumatifKelasSelect" onchange="renderSumatifBabChecklist()">
+            <option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3">Kelas 3</option>
+            <option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Mata Pelajaran</label><select id="sumatifMapelSelect" onchange="renderSumatifBabChecklist()"></select></div>
+        <div class="form-group"><label>Jumlah Soal Diujikan</label><input type="number" id="sumatifQuestionCount" min="1" max="100" value="20" /></div>
+        <div class="form-group"><label>Durasi Timer (Menit)</label><input type="number" id="sumatifDuration" min="1" max="180" value="45" /></div>
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Bab yang Dirangkum dalam Asesmen Sumatif</label>
+        <div id="sumatifBabChecklist" class="bab-checklist"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Aktifkan Jadwal Akses Sumatif</label>
+          <select id="sumatifRestrict"><option value="false">Bebas Diakses</option><option value="true">Batasi Tanggal & Jam</option></select>
+        </div>
+        <div class="form-group"><label>Waktu Mulai</label><input type="datetime-local" id="sumatifStart" /></div>
+        <div class="form-group"><label>Waktu Selesai</label><input type="datetime-local" id="sumatifEnd" /></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveSumatifPacket()">💾 Simpan Paket Asesmen Sumatif</button>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table class="data-table">
+          <thead><tr><th>Kelas</th><th>Mapel</th><th>Bab Tercakup</th><th>Jml Soal</th><th>Durasi</th><th>Jadwal</th><th>Aksi</th></tr></thead>
+          <tbody id="sumatifListTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabStaff" class="hidden">
+      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">Kelola Akun Guru & Admin</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Peran</label><select id="adminStaffRole"><option value="Guru">Guru</option><option value="Admin">Admin</option></select></div>
+        <div class="form-group"><label>Nama Staff</label><input type="text" id="adminStaffName" /></div>
+        <div class="form-group"><label>Kelas Ampuan (cth: 3, 4 atau ALL)</label><input type="text" id="adminStaffKelas" value="3, 4" /></div>
+        <div class="form-group"><label>Mapel Ampuan (cth: Matematika, Fasholatan atau ALL)</label><input type="text" id="adminStaffMapel" value="Matematika, Fasholatan" /></div>
+        <div class="form-group"><label>PIN Login</label><input type="text" id="adminStaffPin" value="1234" /></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveStaffAccount()">➕ Tambah / Update Akun Staff</button>
+
+      <div class="table-wrap" style="margin-top:12px;">
+        <table class="data-table">
+          <thead><tr><th>Peran</th><th>Nama</th><th>Kelas</th><th>Mapel</th><th>PIN</th><th>Aksi</th></tr></thead>
+          <tbody id="adminStaffTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabSiswa" class="hidden">
+      <div class="form-grid">
+        <div class="form-group"><label>Pilih Kelas</label><select id="adminCrudStudentKelas" onchange="renderAdminStudentTable()"></select></div>
+        <div class="form-group"><label>Nama Siswa Baru / Edit</label><input type="text" id="adminCrudStudentName" placeholder="Masukkan nama lengkap siswa..." /></div>
+        <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="saveAdminStudent()">➕ Simpan Siswa</button></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th style="width:45px;">No</th><th>Kelas</th><th>Nama Siswa</th><th style="width:150px;">Aksi</th></tr></thead>
+          <tbody id="adminStudentTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabSoal" class="hidden">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-primary btn-sm" onclick="openSoalForm('ADMIN')">➕ Tambah Soal Baru</button>
+        <button class="btn btn-secondary btn-sm" onclick="downloadExcelTemplate()">⬇️ Template Excel</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('excelUploadAdmin').click()">📥 Import Excel</button>
+        <input type="file" id="excelUploadAdmin" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event, 'ADMIN')" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>Filter Kelas</label><select id="adminFilterSoalKelas" onchange="renderAdminSoalTable()"></select></div>
+        <div class="form-group"><label>Filter Mapel</label><select id="adminFilterSoalMapel" onchange="renderAdminSoalTable()"></select></div>
+        <div class="form-group"><label>Cari Pertanyaan / Bab</label><input type="text" id="adminFilterSoalSearch" onkeyup="renderAdminSoalTable()" placeholder="Ketik kata kunci..." /></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Kelas</th><th>Mapel / Bab</th><th>Pertanyaan</th><th>Kunci</th><th style="width:130px;">Aksi</th></tr></thead>
+          <tbody id="adminSoalTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabRekap" class="hidden">
+      <div class="form-grid no-print">
+        <div class="form-group"><label>Pilih Kelas</label><select id="adminRekapKelas" onchange="renderAdminRekapAndRaport()"></select></div>
+        <div class="form-group"><label>Filter Mapel Rekap</label><select id="adminRekapMapel" onchange="renderAdminRekapAndRaport()"></select></div>
+        <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="btn btn-secondary" onclick="exportRekapExcel()">📤 Ekspor Rekap</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak PDF</button>
+        </div>
+      </div>
+      <h4 style="font-weight:900; color:var(--primary-dark); margin-top:10px;">Rekap Nilai</h4>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mata Pelajaran</th><th>Bab / Mode</th><th>Benar</th><th>Nilai</th></tr></thead>
+          <tbody id="adminRekapTableBody"></tbody>
+        </table>
+      </div>
+      <h4 style="font-weight:900; color:var(--primary-dark); margin-top:18px;">Raport Semua Mapel</h4>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="adminRaportThead"></thead>
+          <tbody id="adminRaportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabSheets" class="hidden">
+      <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:10px;">Koneksi Google Sheets (Apps Script Web App)</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>URL Web App Google Apps Script</label><input type="text" id="adminGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+        <div class="form-group" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" onclick="saveGasUrl()">💾 Simpan & Hubungkan</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL FORM TAMBAH/EDIT SOAL -->
+  <div id="soalFormModal" class="card hidden" style="border:3px solid var(--primary);">
+    <h4 id="soalFormHeading" style="font-weight:900; color:var(--primary-dark); margin-bottom:12px;">Tambah Soal Baru</h4>
+    <input type="hidden" id="editSoalId" />
+    <input type="hidden" id="editSoalCallerRole" />
+    <div class="form-grid">
+      <div class="form-group"><label>Kelas</label><select id="formSoalKelas"></select></div>
+      <div class="form-group"><label>Mata Pelajaran</label><select id="formSoalMapelSelect"></select></div>
+      <div class="form-group"><label>Bab / Materi</label><input type="text" id="formSoalBab" placeholder="Contoh: Bab 1 - Pecahan" /></div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px;"><label>Pertanyaan</label><textarea id="formSoalPertanyaan" rows="2"></textarea></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Opsi A</label><input type="text" id="formSoalA" /></div>
+      <div class="form-group"><label>Opsi B</label><input type="text" id="formSoalB" /></div>
+      <div class="form-group"><label>Opsi C</label><input type="text" id="formSoalC" /></div>
+      <div class="form-group"><label>Opsi D (Kosongkan jika 3 opsi)</label><input type="text" id="formSoalD" /></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Kunci Jawaban</label>
+        <select id="formSoalKunci"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+      </div>
+      <div class="form-group"><label>Petunjuk</label><input type="text" id="formSoalPetunjuk" /></div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;"><label>Pembahasan Konsep</label><textarea id="formSoalPembahasan" rows="2"></textarea></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="saveCrudSoal()">💾 Simpan Soal</button>
+      <button class="btn btn-outline btn-sm" onclick="closeSoalForm()">Batal</button>
+    </div>
+  </div>
+
+  <footer class="footer-credit">
+    PintarBerlatih MI Pro • Dikembangkan oleh agusniam
+  </footer>
+</div>
+
+<script>
+  const ALL_CLASSES = ["1", "2", "3", "4", "5", "6"];
+  const BASE_MAPELS = [
+    "Matematika", "Bahasa Indonesia", "IPAS", "Pendidikan Pancasila", "Bahasa Jawa",
+    "BTA", "Al-Qur'an Hadis", "Akidah Akhlak", "Fikih", "SKI", "Bahasa Arab",
+    "Bahasa Inggris", "Pendidikan Jasmani Olahraga dan Kesehatan", "Seni dan Budaya",
+    "Ke NU an", "Fasholatan", "Nahwu", "Shorof", "Tauhid", "Akhlaq"
+  ];
+
+  let GAS_WEB_APP_URL = localStorage.getItem("pb_gas_url") || "https://script.google.com/macros/s/AKfycbyhPeHenSwP7nxCKJ1Yl6cnRwRiybgWpvzLtoKXxh6ksHSx1Iku80jB1OPUpASUuXUg/exec";
+  let currentSession = null;
+  let activeLoginRoleTab = "Siswa";
+  let editingStudentOldName = null;
+  let editingStudentCaller = null;
+
+  let usersData = [
+    { Role: "Admin", Nama: "Administrator MI", Kelas: "ALL", Mapel: "ALL", PIN: "9999" },
+    { Role: "Guru", Nama: "Guru Kelas 3 & 4 (Matematika & Fasholatan)", Kelas: "3, 4", Mapel: "Matematika, Fasholatan", PIN: "1234" },
+    { Role: "Siswa", Nama: "Ahmad Zaki Pratama", Kelas: "1", Mapel: "", PIN: "" },
+    { Role: "Siswa", Nama: "Aisyah Humaira", Kelas: "1", Mapel: "", PIN: "" },
+    { Role: "Siswa", Nama: "Alvaro Kenzie", Kelas: "2", Mapel: "", PIN: "" },
+    { Role: "Siswa", Nama: "Akhmad Khoirul Anam", Kelas: "3", Mapel: "", PIN: "" },
+    { Role: "Siswa", Nama: "Bagas Saputra", Kelas: "4", Mapel: "", PIN: "" },
+    { Role: "Siswa", Nama: "Dimas Arya", Kelas: "5", Mapel: "", PIN: "" },
+    { Role: "Siswa", Nama: "Arkananta Putra", Kelas: "6", Mapel: "", PIN: "" }
+  ];
+
+  let questionBank = [
+    { ID_Soal: "S-1", Kelas: "1", Mapel: "Matematika", Bab: "Bab 1 - Penjumlahan", Pertanyaan: "7 + 5 = ...", OpsiA: "11", OpsiB: "12", OpsiC: "13", OpsiD: "", Kunci: "B", Pembahasan: "7 + 5 = 12.", Petunjuk: "Hitung maju 5 langkah dari 7." },
+    { ID_Soal: "S-3A", Kelas: "3", Mapel: "Matematika", Bab: "Bab 1 - Perkalian", Pertanyaan: "4 × 15 = ...", OpsiA: "45", OpsiB: "50", OpsiC: "60", OpsiD: "65", Kunci: "C", Pembahasan: "4 × 15 = 60.", Petunjuk: "4 × 10 + 4 × 5." },
+    { ID_Soal: "S-3B", Kelas: "3", Mapel: "Fasholatan", Bab: "Bab 1 - Rukun Sholat", Pertanyaan: "Bacaan takbiratul ihram adalah...", OpsiA: "Allahu Akbar", OpsiB: "Subhanallah", OpsiC: "Alhamdulillah", OpsiD: "Astaghfirullah", Kunci: "A", Pembahasan: "Takbiratul ihram diawali bacaan Allahu Akbar.", Petunjuk: "Bacaan pembuka sholat." }
+  ];
+
+  let rekapNilaiData = [];
+  let mapelConfig = {};
+  let sumatifConfig = {};
+
+  let selectedStudentKelas = "1";
+  let currentQuizList = [];
+  let currentIndex = 0;
+  let studentAnswers = {};
+  let studentDoubt = {};
+  let lockedAnswers = {};
+  let keyRevealed = {};
+  let timerInterval = null;
+  let remainingSeconds = 0;
+
+  function getAllAvailableMapels() {
+    const set = new Set(BASE_MAPELS);
+    questionBank.forEach(q => { if (q.Mapel && String(q.Mapel).trim()) set.add(String(q.Mapel).trim()); });
+    Object.keys(mapelConfig || {}).forEach(m => { if (m && String(m).trim()) set.add(String(m).trim()); });
+    usersData.forEach(u => {
+      if (u.Mapel && String(u.Mapel).trim() && String(u.Mapel).trim().toUpperCase() !== "ALL") {
+        String(u.Mapel).split(",").forEach(part => { const clean = part.trim(); if (clean) set.add(clean); });
+      }
+    });
+    return [...set];
+  }
+
+  function getMapelCfg(mapel) {
+    return mapelConfig[mapel] || { durationMinutes: 30, questionCount: 20, restrictTime: false, startTime: "", endTime: "" };
+  }
+
+  function loadLocalCache() {
+    if (localStorage.getItem("pb8_users")) usersData = JSON.parse(localStorage.getItem("pb8_users"));
+    if (localStorage.getItem("pb8_soal")) questionBank = JSON.parse(localStorage.getItem("pb8_soal"));
+    if (localStorage.getItem("pb8_rekap")) rekapNilaiData = JSON.parse(localStorage.getItem("pb8_rekap"));
+    if (localStorage.getItem("pb8_mcfg")) mapelConfig = JSON.parse(localStorage.getItem("pb8_mcfg"));
+    if (localStorage.getItem("pb8_scfg")) sumatifConfig = JSON.parse(localStorage.getItem("pb8_scfg"));
+  }
+
+  function saveLocalCache() {
+    localStorage.setItem("pb8_users", JSON.stringify(usersData));
+    localStorage.setItem("pb8_soal", JSON.stringify(questionBank));
+    localStorage.setItem("pb8_rekap", JSON.stringify(rekapNilaiData));
+    localStorage.setItem("pb8_mcfg", JSON.stringify(mapelConfig));
+    localStorage.setItem("pb8_scfg", JSON.stringify(sumatifConfig));
+  }
+
+  function refreshActiveViewAfterSync() {
+    if (!currentSession) {
+      refreshStudentLoginUI();
+      return;
+    }
+    if (currentSession.role === "Guru") {
+      renderGuruStudentTable();
+      renderGuruSoalTable();
+      renderGuruRekapTable();
+      renderGuruRaportTable();
+    } else if (currentSession.role === "Admin") {
+      renderMapelConfigSummary();
+      renderSumatifBabChecklist();
+      renderSumatifListTable();
+      loadAdminStaffTable();
+      renderAdminStudentTable();
+      renderAdminSoalTable();
+      renderAdminRekapAndRaport();
+    }
+  }
+
+  async function syncFromGoogleSheets() {
+    const pill = document.getElementById("syncStatusPill");
+    if (!GAS_WEB_APP_URL) {
+      pill.textContent = "🟡 Mode Lokal / Simulasi";
+      refreshActiveViewAfterSync();
+      return;
+    }
+    pill.textContent = "⏳ Menyinkronkan...";
+    try {
+      const res = await fetch(`${GAS_WEB_APP_URL}?action=getAllData`);
+      const data = await res.json();
+      if (data.status === "success") {
+        if (data.users?.length) usersData = data.users;
+        if (data.soal?.length) questionBank = data.soal;
+        if (data.rekap) rekapNilaiData = data.rekap;
+        if (data.mapelConfig) mapelConfig = data.mapelConfig;
+        if (data.sumatifConfig) sumatifConfig = data.sumatifConfig;
+        saveLocalCache();
+        pill.textContent = "🟢 Terhubung Google Sheets";
+        refreshActiveViewAfterSync();
+      } else {
+        pill.textContent = "🔴 Gagal Sinkron";
+      }
+    } catch (e) {
+      pill.textContent = "🔴 Offline / Gagal Koneksi";
+    }
+  }
+
+  async function postToGas(payload) {
+    saveLocalCache();
+    if (!GAS_WEB_APP_URL) return { status: "local" };
+    try {
+      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify(payload) });
+      return await res.json();
+    } catch (e) {
+      return { status: "error" };
+    }
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function parseCsvList(str, fallbackAllList) {
+    const raw = String(str || "").trim();
+    if (!raw || raw.toUpperCase() === "ALL") return fallbackAllList;
+    return raw.split(",").map(s => s.trim()).filter(Boolean);
+  }
+
+  function getAllowedClassesForGuru(account) {
+    return parseCsvList(account.Kelas, ALL_CLASSES);
+  }
+
+  function getAllowedMapelsForGuru(account) {
+    return parseCsvList(account.Mapel, getAllAvailableMapels());
+  }
+
+  function setRoleBadge(text) {
+    document.getElementById("activeRoleBadge").textContent = text;
+  }
+
+  function hideAllViews() {
+    ["viewLogin", "viewQuiz", "viewResult", "viewGuruDashboard", "viewAdminDashboard", "soalFormModal"]
+      .forEach(id => document.getElementById(id).classList.add("hidden"));
+  }
+
+  // PORTAL LOGIN
+  function switchLoginRoleTab(role) {
+    activeLoginRoleTab = role;
+    document.querySelectorAll(".role-tab").forEach(t => t.classList.remove("active"));
+    document.getElementById("tabLogin" + role).classList.add("active");
+
+    if (role === "Siswa") {
+      document.getElementById("loginPanelSiswa").classList.remove("hidden");
+      document.getElementById("loginPanelStaff").classList.add("hidden");
+      refreshStudentLoginUI();
+    } else {
+      document.getElementById("loginPanelSiswa").classList.add("hidden");
+      document.getElementById("loginPanelStaff").classList.remove("hidden");
+      document.getElementById("staffLoginTitle").textContent = `Masuk Dashboard ${role}`;
+      const sel = document.getElementById("staffNameSelect");
+      sel.innerHTML = "";
+      usersData.filter(u => u.Role === role).forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.Nama;
+        opt.textContent = role === "Guru" ? `${u.Nama} (Kelas: ${u.Kelas} • Mapel: ${u.Mapel || "ALL"})` : u.Nama;
+        sel.appendChild(opt);
+      });
+    }
+  }
+
+  function onStudentKelasPicked(kelas) {
+    selectedStudentKelas = String(kelas);
+    document.querySelectorAll("#studentKelasGrid .kelas-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.kelas === selectedStudentKelas);
+    });
+    document.getElementById("lblStudentKelas").textContent = selectedStudentKelas;
+
+    const selName = document.getElementById("selectStudentName");
+    const classStudents = usersData.filter(u => u.Role === "Siswa" && String(u.Kelas).trim() === selectedStudentKelas);
+    selName.innerHTML = `<option value="">-- Pilih Nama Siswa Kelas ${selectedStudentKelas} (${classStudents.length}) --</option>`;
+    classStudents.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.Nama;
+      opt.textContent = s.Nama;
+      selName.appendChild(opt);
+    });
+    onStudentModeChanged();
+  }
+
+  function onStudentModeChanged() {
+    const mode = document.getElementById("selectStudentMode").value;
+    const babGroup = document.getElementById("groupStudentBab");
+    const selMapel = document.getElementById("selectStudentMapel");
+
+    if (mode === "SUMATIF") {
+      babGroup.classList.add("hidden");
+      const packets = Object.values(sumatifConfig).filter(p => String(p.kelas) === selectedStudentKelas && p.babs?.length > 0);
+      selMapel.innerHTML = "";
+      if (packets.length === 0) {
+        selMapel.innerHTML = `<option value="">(Belum ada paket sumatif Kelas ${selectedStudentKelas})</option>`;
+      } else {
+        packets.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.mapel;
+          opt.textContent = `${p.mapel} (${p.babs.length} Bab)`;
+          selMapel.appendChild(opt);
+        });
+      }
+      updateStudentSessionInfo();
+    } else {
+      babGroup.classList.remove("hidden");
+      const mapels = [...new Set(questionBank.filter(q => String(q.Kelas).trim() === selectedStudentKelas).map(q => q.Mapel.trim()))];
+      selMapel.innerHTML = "";
+      if (mapels.length === 0) {
+        selMapel.innerHTML = `<option value="">(Belum ada soal Kelas ${selectedStudentKelas})</option>`;
+      } else {
+        mapels.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = m;
+          selMapel.appendChild(opt);
+        });
+      }
+      onStudentMapelChanged();
+    }
+  }
+
+  function onStudentMapelChanged() {
+    if (document.getElementById("selectStudentMode").value === "SUMATIF") {
+      updateStudentSessionInfo();
+      return;
+    }
+    const mapel = document.getElementById("selectStudentMapel").value;
+    const selBab = document.getElementById("selectStudentBab");
+    const babs = [...new Set(
+      questionBank
+        .filter(q => String(q.Kelas).trim() === selectedStudentKelas && q.Mapel.trim() === mapel)
+        .map(q => q.Bab.trim())
+    )];
+    selBab.innerHTML = "";
+    if (babs.length > 1) selBab.innerHTML += `<option value="ALL">Semua Bab</option>`;
+    babs.forEach(b => {
+      const opt = document.createElement("option");
+      opt.value = b;
+      opt.textContent = b;
+      selBab.appendChild(opt);
+    });
+    updateStudentSessionInfo();
+  }
+
+  function getActiveEvaluationSpec() {
+    const mode = document.getElementById("selectStudentMode").value;
+    const mapel = document.getElementById("selectStudentMapel").value;
+    if (!mapel) return null;
+
+    if (mode === "SUMATIF") {
+      const pkt = sumatifConfig[`${selectedStudentKelas}::${mapel}`];
+      if (!pkt) return null;
+      return {
+        mode: "SUMATIF", kelas: selectedStudentKelas, mapel, labelBab: `Sumatif (${pkt.babs.join(", ")})`,
+        pool: questionBank.filter(q => String(q.Kelas).trim() === selectedStudentKelas && q.Mapel.trim() === mapel && pkt.babs.includes(q.Bab.trim())),
+        durationMinutes: Number(pkt.durationMinutes) || 45, questionCount: Number(pkt.questionCount) || 20,
+        restrictTime: !!pkt.restrictTime, startTime: pkt.startTime || "", endTime: pkt.endTime || ""
+      };
+    } else {
+      const bab = document.getElementById("selectStudentBab").value;
+      const mCfg = getMapelCfg(mapel);
+      return {
+        mode: "LATIHAN", kelas: selectedStudentKelas, mapel, labelBab: bab === "ALL" ? "Semua Bab" : bab,
+        pool: questionBank.filter(q => String(q.Kelas).trim() === selectedStudentKelas && q.Mapel.trim() === mapel && (bab === "ALL" || !bab || q.Bab.trim() === bab)),
+        durationMinutes: Number(mCfg.durationMinutes) || 30, questionCount: Number(mCfg.questionCount) || 20,
+        restrictTime: !!mCfg.restrictTime, startTime: mCfg.startTime || "", endTime: mCfg.endTime || ""
+      };
+    }
+  }
+
+  function updateStudentSessionInfo() {
+    const now = new Date();
+    const clockEl = document.getElementById("liveClockBadge");
+    if (clockEl) clockEl.textContent = "🕒 " + now.toLocaleTimeString("id-ID");
+
+    const spec = getActiveEvaluationSpec();
+    const banner = document.getElementById("scheduleBanner");
+    const title = document.getElementById("scheduleStatusTitle");
+    const detail = document.getElementById("scheduleStatusDetail");
+    const btn = document.getElementById("btnStartStudentQuiz");
+
+    if (!spec) {
+      banner.className = "schedule-banner schedule-locked";
+      title.textContent = "⚪ Belum Ada Paket / Mapel Tersedia";
+      detail.textContent = "Silakan pilih kelas atau mapel lain.";
+      btn.disabled = true;
+      return false;
+    }
+
+    const willTestCount = Math.min(spec.questionCount, spec.pool.length);
+    const infoSuffix = `Durasi: ${spec.durationMinutes} Menit • Diujikan: ${willTestCount} dari ${spec.pool.length} soal (Acak)`;
+
+    if (!spec.restrictTime || !spec.startTime || !spec.endTime) {
+      banner.className = "schedule-banner schedule-open";
+      title.textContent = `🟢 Akses ${spec.mapel}: Terbuka`;
+      detail.textContent = infoSuffix;
+      btn.disabled = spec.pool.length === 0;
+      return spec.pool.length > 0;
+    }
+
+    const start = new Date(spec.startTime);
+    const end = new Date(spec.endTime);
+    if (now < start || now > end) {
+      banner.className = "schedule-banner schedule-locked";
+      title.textContent = now < start ? `🔒 ${spec.mapel} Belum Dibuka` : `⛔ Waktu Akses ${spec.mapel} Ditutup`;
+      detail.textContent = `Jadwal: ${start.toLocaleString("id-ID")} s.d. ${end.toLocaleString("id-ID")} • ${infoSuffix}`;
+      btn.disabled = true;
+      return false;
+    }
+
+    banner.className = "schedule-banner schedule-open";
+    title.textContent = `🟢 Akses ${spec.mapel}: Sedang Dibuka`;
+    detail.textContent = `Berakhir: ${end.toLocaleString("id-ID")} • ${infoSuffix}`;
+    btn.disabled = spec.pool.length === 0;
+    return spec.pool.length > 0;
+  }
+
+  function refreshStudentLoginUI() {
+    onStudentKelasPicked(selectedStudentKelas);
+  }
+
+  // SESI SISWA
+  function startStudentSession() {
+    if (!updateStudentSessionInfo()) { alert("Soal belum dapat diakses atau tidak tersedia."); return; }
+    const nama = document.getElementById("selectStudentName").value;
+    if (!nama) { alert(`Silakan pilih Nama Siswa Kelas ${selectedStudentKelas} terlebih dahulu!`); return; }
+
+    const spec = getActiveEvaluationSpec();
+    const shuffledPool = shuffleArray(spec.pool).slice(0, spec.questionCount);
+
+    currentQuizList = shuffledPool.map(q => {
+      const opts = [
+        { key: "A", text: q.OpsiA }, { key: "B", text: q.OpsiB },
+        { key: "C", text: q.OpsiC }, { key: "D", text: q.OpsiD }
+      ].filter(o => o.text && String(o.text).trim() !== "");
+      const shuffledOpts = shuffleArray(opts);
+      const newObj = { ...q, OpsiA: "", OpsiB: "", OpsiC: "", OpsiD: "", Kunci: "" };
+      const letters = ["A", "B", "C", "D"];
+      shuffledOpts.forEach((o, idx) => {
+        const targetLetter = letters[idx];
+        newObj["Opsi" + targetLetter] = o.text;
+        if (o.key === String(q.Kunci).trim().toUpperCase()) newObj.Kunci = targetLetter;
+      });
+      return newObj;
+    });
+
+    currentSession = { role: "Siswa", account: { nama, kelas: spec.kelas, mapel: spec.mapel, labelBab: spec.labelBab } };
+    currentIndex = 0;
+    studentAnswers = {}; studentDoubt = {}; lockedAnswers = {}; keyRevealed = {};
+
+    hideAllViews();
+    document.getElementById("viewQuiz").classList.remove("hidden");
+    document.getElementById("btnLogout").classList.remove("hidden");
+    setRoleBadge(`👨‍🎓 Siswa: ${nama} (Kelas ${spec.kelas})`);
+
+    startQuizTimer(spec.durationMinutes);
+    renderQuizView();
+  }
+
+  function startQuizTimer(minutes) {
+    clearInterval(timerInterval);
+    remainingSeconds = (parseInt(minutes, 10) || 30) * 60;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateTimerUI();
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        alert("⏰ Waktu habis! Jawaban otomatis dikumpulkan.");
+        finishStudentSession();
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    const m = Math.floor(Math.max(0, remainingSeconds) / 60);
+    const s = Math.max(0, remainingSeconds) % 60;
+    const el = document.getElementById("timerDisplay");
+    el.textContent = `⏱️ ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    el.classList.toggle("urgent", remainingSeconds <= 60);
+  }
+
+  function renderQuizView() {
+    const q = currentQuizList[currentIndex];
+    const total = currentQuizList.length;
+    const isLocked = !!lockedAnswers[currentIndex];
+    const isRevealed = !!keyRevealed[currentIndex];
+    const isRagu = !!studentDoubt[currentIndex];
+    const chosen = studentAnswers[currentIndex] || null;
+    const correctLetter = String(q.Kunci).trim().toUpperCase();
+
+    document.getElementById("quizMetaBadge").textContent = `Kelas ${q.Kelas} • ${q.Mapel} (${q.Bab})`;
+    document.getElementById("quizCounterBadge").textContent = `Soal ${currentIndex + 1} / ${total}`;
+
+    const stBadge = document.getElementById("quizStatusBadge");
+    if (isLocked) { stBadge.textContent = "🔒 Terkunci"; stBadge.style.background = "#dcfce7"; stBadge.style.color = "#14532d"; }
+    else if (isRagu) { stBadge.textContent = "⚠️ Ragu-ragu"; stBadge.style.background = "#fef08a"; stBadge.style.color = "#854d0e"; }
+    else { stBadge.textContent = chosen ? "✏️ Terpilih" : "Belum Dijawab"; stBadge.style.background = "#f1f5f9"; stBadge.style.color = "#475569"; }
+
+    document.getElementById("questionText").innerHTML = q.Pertanyaan;
+    const hintBox = document.getElementById("hintBox");
+    const btnHint = document.getElementById("btnHint");
+    hintBox.style.display = "none";
+    if (q.Petunjuk) { btnHint.style.display = "inline-flex"; hintBox.innerHTML = `<strong>💡 Petunjuk:</strong> ${q.Petunjuk}`; }
+    else { btnHint.style.display = "none"; }
+
+    const optList = document.getElementById("optionsList");
+    optList.innerHTML = "";
+    ["A", "B", "C", "D"].forEach(l => {
+      const txt = q["Opsi" + l];
+      if (txt && String(txt).trim() !== "") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.disabled = isLocked;
+        if (isRevealed) {
+          if (l === correctLetter) btn.classList.add("reveal-correct");
+          else if (l === chosen) btn.classList.add("reveal-wrong");
+        } else if (chosen === l) btn.classList.add("selected");
+        btn.innerHTML = `<span class="option-letter">${l}</span><span>${txt}</span>`;
+        btn.onclick = () => { if (!isLocked) { studentAnswers[currentIndex] = l; renderQuizView(); } };
+        optList.appendChild(btn);
+      }
+    });
+
+    const expBox = document.getElementById("explanationBox");
+    if (isRevealed) {
+      const ok = chosen === correctLetter;
+      expBox.style.display = "block";
+      expBox.style.background = ok ? "#dcfce7" : "#fffbeb";
+      expBox.style.borderColor = ok ? "#86efac" : "#fcd34d";
+      document.getElementById("explanationTitle").textContent = ok ? `🎉 Benar (${correctLetter})!` : `🔑 Kunci: ${correctLetter} (Pilihanmu: ${chosen})`;
+      document.getElementById("explanationBody").innerHTML = q.Pembahasan || "-";
+    } else expBox.style.display = "none";
+
+    document.getElementById("btnPrev").disabled = currentIndex === 0;
+    document.getElementById("btnRagu").disabled = isLocked;
+    document.getElementById("btnLock").disabled = isLocked || !chosen;
+    document.getElementById("btnShowKey").disabled = !isLocked;
+    document.getElementById("btnContinue").textContent = currentIndex === total - 1 ? "🏁 Selesai" : "Continue ➔";
+
+    const pal = document.getElementById("paletteContainer");
+    pal.innerHTML = "";
+    currentQuizList.forEach((_, idx) => {
+      const b = document.createElement("button");
+      b.className = "palette-btn";
+      b.textContent = idx + 1;
+      if (idx === currentIndex) b.classList.add("current");
+      if (lockedAnswers[idx]) b.classList.add("locked");
+      else if (studentDoubt[idx]) b.classList.add("doubt");
+      else if (studentAnswers[idx]) b.classList.add("selected-only");
+      b.onclick = () => { currentIndex = idx; renderQuizView(); };
+      pal.appendChild(b);
+    });
+  }
+
+  function toggleHint() { const h = document.getElementById("hintBox"); h.style.display = h.style.display === "none" ? "block" : "none"; }
+  function toggleRagu() { if (!lockedAnswers[currentIndex]) { studentDoubt[currentIndex] = !studentDoubt[currentIndex]; renderQuizView(); } }
+  function lockAnswer() { if (!studentAnswers[currentIndex]) return; lockedAnswers[currentIndex] = true; studentDoubt[currentIndex] = false; renderQuizView(); }
+  function revealKey() { if (!lockedAnswers[currentIndex]) return; keyRevealed[currentIndex] = true; renderQuizView(); }
+  function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuizView(); } }
+  function nextQuestion() {
+    if (currentIndex < currentQuizList.length - 1) { currentIndex++; renderQuizView(); }
+    else if (confirm("Selesai mengerjakan seluruh soal dan kirim nilai?")) finishStudentSession();
+  }
+  function confirmExitQuiz() { if (confirm("Keluar dari pengerjaan soal?")) logoutSession(); }
+
+  async function finishStudentSession() {
+    clearInterval(timerInterval);
+    hideAllViews();
+    document.getElementById("viewResult").classList.remove("hidden");
+    document.getElementById("btnLogout").classList.remove("hidden");
+
+    const stu = currentSession.account;
+    let benar = 0;
+    const tbody = document.getElementById("reviewTableBody");
+    tbody.innerHTML = "";
+
+    currentQuizList.forEach((q, i) => {
+      const chosen = studentAnswers[i] || "-";
+      const kunci = String(q.Kunci).trim().toUpperCase();
+      const ok = chosen === kunci;
+      if (ok) benar++;
+      tbody.innerHTML += `<tr><td>${i + 1}</td><td>${q.Pertanyaan}</td><td style="color:${ok ? '#15803d' : '#b91c1c'}; font-weight:800;">${ok ? '✅' : '❌'} ${chosen}</td><td><strong>Kunci: ${kunci}</strong><br/>${q.Pembahasan || ''}</td></tr>`;
+    });
+
+    const nilai = Math.round((benar / currentQuizList.length) * 100);
+    const sisaStr = `${Math.floor(remainingSeconds / 60)}m ${remainingSeconds % 60}d`;
+    document.getElementById("finalScore").textContent = nilai;
+    document.getElementById("resultGreeting").textContent = `Selamat, ${stu.nama}!`;
+    document.getElementById("resultSummary").textContent = `Kelas ${stu.kelas} • ${stu.mapel} (${benar}/${currentQuizList.length} benar)`;
+
+    rekapNilaiData.push({
+      Timestamp: new Date().toLocaleString("id-ID"),
+      Kelas: stu.kelas, Nama_Siswa: stu.nama, Mapel: stu.mapel, Bab: stu.labelBab,
+      Benar: benar, Total_Soal: currentQuizList.length, Nilai: nilai, Sisa_Waktu: sisaStr
+    });
+
+    const statusEl = document.getElementById("cloudSubmitStatus");
+    statusEl.textContent = "⏳ Mengirim nilai ke Google Sheets...";
+    const res = await postToGas({
+      action: "submitScore",
+      data: { kelas: stu.kelas, nama: stu.nama, mapel: stu.mapel, bab: stu.labelBab, benar, total: currentQuizList.length, nilai, sisaWaktu: sisaStr }
+    });
+    statusEl.textContent = res.status === "success" ? "✅ Nilai tersimpan ke Google Sheets!" : "✅ Nilai tersimpan di perangkat.";
+  }
+
+  // LOGIN & DASHBOARD TERPISAH GURU vs ADMIN
+  function loginStaffAccount() {
+    const nama = document.getElementById("staffNameSelect").value;
+    const pin = document.getElementById("staffPinInput").value.trim();
+    const account = usersData.find(u => u.Role === activeLoginRoleTab && u.Nama === nama);
+
+    if (!account || String(account.PIN) !== pin) {
+      alert("PIN tidak sesuai!");
+      return;
+    }
+
+    currentSession = { role: account.Role, account };
+    document.getElementById("staffPinInput").value = "";
+    hideAllViews();
+    document.getElementById("btnLogout").classList.remove("hidden");
+
+    if (account.Role === "Guru") {
+      setRoleBadge(`👩‍🏫 Dashboard Guru`);
+      document.getElementById("viewGuruDashboard").classList.remove("hidden");
+      const allowedK = getAllowedClassesForGuru(account);
+      const allowedM = getAllowedMapelsForGuru(account);
+      document.getElementById("guruUserSubtitle").textContent =
+        `${account.Nama} • Kelas Ampuan: ${allowedK.join(", ")} • Mapel Ampuan: ${allowedM.join(", ")}`;
+      setupGuruControls(allowedK, allowedM);
+      switchGuruTab("siswa");
+    } else if (account.Role === "Admin") {
+      setRoleBadge(`🛡️ Dashboard Admin`);
+      document.getElementById("viewAdminDashboard").classList.remove("hidden");
+      document.getElementById("adminUserSubtitle").textContent = `${account.Nama} • Akses Penuh Sistem & Pengaturan`;
+      setupAdminControls();
+      switchAdminTab("mapel");
+    }
+  }
+
+  function logoutSession() {
+    clearInterval(timerInterval);
+    currentSession = null;
+    hideAllViews();
+    document.getElementById("btnLogout").classList.add("hidden");
+    document.getElementById("viewLogin").classList.remove("hidden");
+    setRoleBadge("Portal Masuk");
+    refreshStudentLoginUI();
+  }
+
+  // GURU CONTROLS
+  function setupGuruControls(allowedK, allowedM) {
+    const fill = (id, arr, prefix = "", all = false) => {
+      const el = document.getElementById(id);
+      el.innerHTML = "";
+      if (all && arr.length > 1) el.innerHTML += `<option value="ALL">Semua Ampuan</option>`;
+      arr.forEach(x => el.innerHTML += `<option value="${x}">${prefix}${x}</option>`);
+    };
+    fill("guruCrudStudentKelas", allowedK, "Kelas ", false);
+    fill("guruFilterSoalKelas", allowedK, "Kelas ", true);
+    fill("guruFilterSoalMapel", allowedM, "", true);
+    fill("guruRekapKelas", allowedK, "Kelas ", true);
+    fill("guruRekapMapel", allowedM, "", true);
+    fill("guruRaportKelas", allowedK, "Kelas ", false);
+  }
+
+  function switchGuruTab(tab) {
+    if (!currentSession || currentSession.role !== "Guru") return;
+    ["siswa", "soal", "rekap", "raport"].forEach(t => {
+      document.getElementById("guruTab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.add("hidden");
+      document.getElementById("guruNavBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove("active");
+    });
+    document.getElementById("guruTab" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove("hidden");
+    document.getElementById("guruNavBtn" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add("active");
+
+    if (tab === "siswa") renderGuruStudentTable();
+    if (tab === "soal") renderGuruSoalTable();
+    if (tab === "rekap") renderGuruRekapTable();
+    if (tab === "raport") renderGuruRaportTable();
+  }
+
+  function renderGuruStudentTable() {
+    if (!currentSession || currentSession.role !== "Guru") return;
+    const allowedK = getAllowedClassesForGuru(currentSession.account);
+    const kelas = document.getElementById("guruCrudStudentKelas").value;
+    if (!allowedK.includes(String(kelas))) return;
+    const list = usersData.filter(u => u.Role === "Siswa" && String(u.Kelas) === String(kelas));
+    const tbody = document.getElementById("guruStudentTableBody");
+    tbody.innerHTML = "";
+    list.forEach((s, idx) => {
+      tbody.innerHTML += `<tr><td>${idx + 1}</td><td>Kelas ${s.Kelas}</td><td><strong>${s.Nama}</strong></td><td>
+        <button class="btn btn-outline btn-sm" onclick="editStudentRow('${s.Nama.replace(/'/g, "\\'")}', 'GURU')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudentRow('${s.Nama.replace(/'/g, "\\'")}', '${s.Kelas}', 'GURU')">🗑️</button>
+      </td></tr>`;
+    });
+  }
+
+  async function saveGuruStudent() {
+    if (!currentSession || currentSession.role !== "Guru") return;
+    const allowedK = getAllowedClassesForGuru(currentSession.account);
+    const kelas = document.getElementById("guruCrudStudentKelas").value;
+    const nama = document.getElementById("guruCrudStudentName").value.trim();
+    if (!nama || !allowedK.includes(String(kelas))) return;
+    await persistStudentSave(kelas, nama, "guruCrudStudentName");
+    renderGuruStudentTable();
+  }
+
+  function renderGuruSoalTable() {
+    if (!currentSession || currentSession.role !== "Guru") return;
+    const allowedK = getAllowedClassesForGuru(currentSession.account);
+    const allowedM = getAllowedMapelsForGuru(currentSession.account);
+    const kSel = document.getElementById("guruFilterSoalKelas").value;
+    const mSel = document.getElementById("guruFilterSoalMapel").value;
+    const kw = document.getElementById("guruFilterSoalSearch").value.toLowerCase();
+
+    const filtered = questionBank.filter(q =>
+      allowedK.includes(String(q.Kelas).trim()) &&
+      allowedM.includes(q.Mapel.trim()) &&
+      (kSel === "ALL" || String(q.Kelas).trim() === kSel) &&
+      (mSel === "ALL" || q.Mapel.trim() === mSel) &&
+      (q.Pertanyaan.toLowerCase().includes(kw) || q.Bab.toLowerCase().includes(kw))
+    );
+    renderSoalRows("guruSoalTableBody", filtered, "GURU");
+  }
+
+  function renderGuruRekapTable() {
+    if (!currentSession || currentSession.role !== "Guru") return;
+    const allowedK = getAllowedClassesForGuru(currentSession.account);
+    const allowedM = getAllowedMapelsForGuru(currentSession.account);
+    const kSel = document.getElementById("guruRekapKelas").value;
+    const mSel = document.getElementById("guruRekapMapel").value;
+
+    const filtered = rekapNilaiData.filter(r =>
+      allowedK.includes(String(r.Kelas).trim()) &&
+      allowedM.includes(String(r.Mapel).trim()) &&
+      (kSel === "ALL" || String(r.Kelas).trim() === kSel) &&
+      (mSel === "ALL" || String(r.Mapel).trim() === mSel)
+    );
+    const tbody = document.getElementById("guruRekapTableBody");
+    tbody.innerHTML = "";
+    filtered.forEach(r => {
+      tbody.innerHTML += `<tr><td>${r.Timestamp}</td><td>Kelas ${r.Kelas}</td><td><strong>${r.Nama_Siswa}</strong></td><td>${r.Mapel}</td><td>${r.Bab}</td><td>${r.Benar}/${r.Total_Soal}</td><td><strong>${r.Nilai}</strong></td></tr>`;
+    });
+  }
+
+  function renderGuruRaportTable() {
+    if (!currentSession || currentSession.role !== "Guru") return;
+    const kelas = document.getElementById("guruRaportKelas").value;
+    const allowedM = getAllowedMapelsForGuru(currentSession.account);
+    buildRaportTable("guruRaportThead", "guruRaportTableBody", kelas, allowedM);
+  }
+
+  // ADMIN CONTROLS
+  function setupAdminControls() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const allMapels = getAllAvailableMapels();
+    const fill = (id, arr, prefix = "", all = false) => {
+      const el = document.getElementById(id);
+      el.innerHTML = "";
+      if (all) el.innerHTML += `<option value="ALL">Semua</option>`;
+      arr.forEach(x => el.innerHTML += `<option value="${x}">${prefix}${x}</option>`);
+    };
+    fill("cfgMapelSelect", allMapels, "", false);
+    fill("sumatifMapelSelect", allMapels, "", false);
+    fill("adminCrudStudentKelas", ALL_CLASSES, "Kelas ", false);
+    fill("adminFilterSoalKelas", ALL_CLASSES, "Kelas ", true);
+    fill("adminFilterSoalMapel", allMapels, "", true);
+    fill("adminRekapKelas", ALL_CLASSES, "Kelas ", true);
+    fill("adminRekapMapel", allMapels, "", true);
+  }
+
+  function switchAdminTab(tab) {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    ["mapel", "sumatif", "staff", "siswa", "soal", "rekap", "sheets"].forEach(t => {
+      document.getElementById("adminTab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.add("hidden");
+      document.getElementById("adminNavBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove("active");
+    });
+    document.getElementById("adminTab" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove("hidden");
+    document.getElementById("adminNavBtn" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add("active");
+
+    if (tab === "mapel") { loadSingleMapelConfigForm(); renderMapelConfigSummary(); }
+    if (tab === "sumatif") { renderSumatifBabChecklist(); renderSumatifListTable(); }
+    if (tab === "staff") loadAdminStaffTable();
+    if (tab === "siswa") renderAdminStudentTable();
+    if (tab === "soal") renderAdminSoalTable();
+    if (tab === "rekap") renderAdminRekapAndRaport();
+    if (tab === "sheets") document.getElementById("adminGasUrlInput").value = GAS_WEB_APP_URL;
+  }
+
+  function loadSingleMapelConfigForm() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const m = document.getElementById("cfgMapelSelect").value;
+    const cfg = getMapelCfg(m);
+    document.getElementById("cfgMapelDuration").value = cfg.durationMinutes;
+    document.getElementById("cfgMapelQuestionCount").value = cfg.questionCount;
+    document.getElementById("cfgMapelRestrict").value = String(!!cfg.restrictTime);
+    document.getElementById("cfgMapelStart").value = cfg.startTime || "";
+    document.getElementById("cfgMapelEnd").value = cfg.endTime || "";
+  }
+
+  async function saveSingleMapelConfig() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const m = document.getElementById("cfgMapelSelect").value;
+    mapelConfig[m] = {
+      durationMinutes: parseInt(document.getElementById("cfgMapelDuration").value, 10) || 30,
+      questionCount: parseInt(document.getElementById("cfgMapelQuestionCount").value, 10) || 20,
+      restrictTime: document.getElementById("cfgMapelRestrict").value === "true",
+      startTime: document.getElementById("cfgMapelStart").value,
+      endTime: document.getElementById("cfgMapelEnd").value
+    };
+    await postToGas({ action: "saveMapelConfig", data: mapelConfig });
+    renderMapelConfigSummary();
+    alert(`Pengaturan ${m} tersimpan!`);
+  }
+
+  function renderMapelConfigSummary() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const tbody = document.getElementById("mapelConfigSummaryBody");
+    tbody.innerHTML = "";
+    getAllAvailableMapels().forEach(m => {
+      const cfg = getMapelCfg(m);
+      const sched = cfg.restrictTime ? `${cfg.startTime || "-"} s.d. ${cfg.endTime || "-"}` : "Bebas Diakses";
+      tbody.innerHTML += `<tr><td><strong>${m}</strong></td><td>${cfg.durationMinutes} menit</td><td>${cfg.questionCount} soal</td><td>${sched}</td></tr>`;
+    });
+  }
+
+  function renderSumatifBabChecklist() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const kelas = document.getElementById("sumatifKelasSelect").value;
+    const mapel = document.getElementById("sumatifMapelSelect").value;
+    const existing = sumatifConfig[`${kelas}::${mapel}`] || {};
+    if (existing.questionCount) document.getElementById("sumatifQuestionCount").value = existing.questionCount;
+    if (existing.durationMinutes) document.getElementById("sumatifDuration").value = existing.durationMinutes;
+    document.getElementById("sumatifRestrict").value = String(!!existing.restrictTime);
+    document.getElementById("sumatifStart").value = existing.startTime || "";
+    document.getElementById("sumatifEnd").value = existing.endTime || "";
+
+    const babs = [...new Set(questionBank.filter(q => String(q.Kelas).trim() === kelas && q.Mapel.trim() === mapel).map(q => q.Bab.trim()))];
+    const box = document.getElementById("sumatifBabChecklist");
+    box.innerHTML = babs.length ? "" : `<div style="font-size:0.85rem; color:#64748b;">Belum ada bab di bank soal untuk Kelas ${kelas} - ${mapel}.</div>`;
+    babs.forEach(b => {
+      const qCnt = questionBank.filter(q => String(q.Kelas).trim() === kelas && q.Mapel.trim() === mapel && q.Bab.trim() === b).length;
+      const checked = existing.babs?.includes(b) ? "checked" : "";
+      box.innerHTML += `<label class="bab-check-item"><input type="checkbox" class="sumatif-bab-cb" value="${b}" ${checked} /><span>${b} (${qCnt} soal)</span></label>`;
+    });
+  }
+
+  async function saveSumatifPacket() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const kelas = document.getElementById("sumatifKelasSelect").value;
+    const mapel = document.getElementById("sumatifMapelSelect").value;
+    const checkedBabs = [...document.querySelectorAll(".sumatif-bab-cb:checked")].map(cb => cb.value);
+    if (!checkedBabs.length) { alert("Pilih minimal 1 bab!"); return; }
+
+    sumatifConfig[`${kelas}::${mapel}`] = {
+      kelas, mapel, babs: checkedBabs,
+      questionCount: parseInt(document.getElementById("sumatifQuestionCount").value, 10) || 20,
+      durationMinutes: parseInt(document.getElementById("sumatifDuration").value, 10) || 45,
+      restrictTime: document.getElementById("sumatifRestrict").value === "true",
+      startTime: document.getElementById("sumatifStart").value,
+      endTime: document.getElementById("sumatifEnd").value
+    };
+    await postToGas({ action: "saveSumatifConfig", data: sumatifConfig });
+    renderSumatifListTable();
+    alert("Paket Asesmen Sumatif tersimpan!");
+  }
+
+  async function deleteSumatifPacket(key) {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    delete sumatifConfig[key];
+    await postToGas({ action: "saveSumatifConfig", data: sumatifConfig });
+    renderSumatifListTable();
+  }
+
+  function renderSumatifListTable() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const tbody = document.getElementById("sumatifListTableBody");
+    tbody.innerHTML = "";
+    Object.entries(sumatifConfig).forEach(([key, pkt]) => {
+      tbody.innerHTML += `<tr><td>Kelas ${pkt.kelas}</td><td><strong>${pkt.mapel}</strong></td><td>${pkt.babs.join(", ")}</td><td>${pkt.questionCount} soal</td><td>${pkt.durationMinutes} mnt</td><td>${pkt.restrictTime ? `${pkt.startTime} s.d. ${pkt.endTime}` : "Bebas"}</td><td><button class="btn btn-danger btn-sm" onclick="deleteSumatifPacket('${key}')">🗑️</button></td></tr>`;
+    });
+  }
+
+  function loadAdminStaffTable() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const tbody = document.getElementById("adminStaffTableBody");
+    tbody.innerHTML = "";
+    usersData.filter(u => u.Role !== "Siswa").forEach(st => {
+      tbody.innerHTML += `<tr><td><strong>${st.Role}</strong></td><td>${st.Nama}</td><td>${st.Kelas}</td><td>${st.Mapel || "ALL"}</td><td>${st.PIN}</td><td><button class="btn btn-danger btn-sm" onclick="deleteStaff('${st.Role}','${st.Nama}','${st.Kelas}')">🗑️</button></td></tr>`;
+    });
+  }
+
+  async function saveStaffAccount() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const obj = {
+      Role: document.getElementById("adminStaffRole").value,
+      Nama: document.getElementById("adminStaffName").value.trim(),
+      Kelas: document.getElementById("adminStaffKelas").value.trim() || "ALL",
+      Mapel: document.getElementById("adminStaffMapel").value.trim() || "ALL",
+      PIN: document.getElementById("adminStaffPin").value.trim() || "1234"
+    };
+    if (!obj.Nama) return;
+    usersData.push(obj);
+    await postToGas({ action: "saveUser", data: obj });
+    loadAdminStaffTable();
+  }
+
+  async function deleteStaff(role, nama, kelas) {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    usersData = usersData.filter(u => !(u.Role === role && u.Nama === nama && u.Kelas === kelas));
+    await postToGas({ action: "deleteUser", role, nama, kelas });
+    loadAdminStaffTable();
+  }
+
+  function renderAdminStudentTable() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const kelas = document.getElementById("adminCrudStudentKelas").value;
+    const list = usersData.filter(u => u.Role === "Siswa" && String(u.Kelas) === String(kelas));
+    const tbody = document.getElementById("adminStudentTableBody");
+    tbody.innerHTML = "";
+    list.forEach((s, idx) => {
+      tbody.innerHTML += `<tr><td>${idx + 1}</td><td>Kelas ${s.Kelas}</td><td><strong>${s.Nama}</strong></td><td>
+        <button class="btn btn-outline btn-sm" onclick="editStudentRow('${s.Nama.replace(/'/g, "\\'")}', 'ADMIN')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudentRow('${s.Nama.replace(/'/g, "\\'")}', '${s.Kelas}', 'ADMIN')">🗑️</button>
+      </td></tr>`;
+    });
+  }
+
+  async function saveAdminStudent() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const kelas = document.getElementById("adminCrudStudentKelas").value;
+    const nama = document.getElementById("adminCrudStudentName").value.trim();
+    if (!nama) return;
+    await persistStudentSave(kelas, nama, "adminCrudStudentName");
+    renderAdminStudentTable();
+  }
+
+  function renderAdminSoalTable() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const kSel = document.getElementById("adminFilterSoalKelas").value;
+    const mSel = document.getElementById("adminFilterSoalMapel").value;
+    const kw = document.getElementById("adminFilterSoalSearch").value.toLowerCase();
+    const filtered = questionBank.filter(q =>
+      (kSel === "ALL" || String(q.Kelas).trim() === kSel) &&
+      (mSel === "ALL" || q.Mapel.trim() === mSel) &&
+      (q.Pertanyaan.toLowerCase().includes(kw) || q.Bab.toLowerCase().includes(kw))
+    );
+    renderSoalRows("adminSoalTableBody", filtered, "ADMIN");
+  }
+
+  function renderAdminRekapAndRaport() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    const kSel = document.getElementById("adminRekapKelas").value;
+    const mSel = document.getElementById("adminRekapMapel").value;
+    const filtered = rekapNilaiData.filter(r =>
+      (kSel === "ALL" || String(r.Kelas).trim() === kSel) &&
+      (mSel === "ALL" || String(r.Mapel).trim() === mSel)
+    );
+    const tbody = document.getElementById("adminRekapTableBody");
+    tbody.innerHTML = "";
+    filtered.forEach(r => {
+      tbody.innerHTML += `<tr><td>${r.Timestamp}</td><td>Kelas ${r.Kelas}</td><td><strong>${r.Nama_Siswa}</strong></td><td>${r.Mapel}</td><td>${r.Bab}</td><td>${r.Benar}/${r.Total_Soal}</td><td><strong>${r.Nilai}</strong></td></tr>`;
+    });
+    const raportKelas = kSel === "ALL" ? "1" : kSel;
+    buildRaportTable("adminRaportThead", "adminRaportTableBody", raportKelas, getAllAvailableMapels());
+  }
+
+  async function saveGasUrl() {
+    if (!currentSession || currentSession.role !== "Admin") return;
+    GAS_WEB_APP_URL = document.getElementById("adminGasUrlInput").value.trim();
+    localStorage.setItem("pb_gas_url", GAS_WEB_APP_URL);
+    await syncFromGoogleSheets();
+    alert("URL Google Sheets berhasil disimpan!");
+  }
+
+  // SHARED HELPERS FOR GURU & ADMIN TABLES / MODALS
+  function editStudentRow(nama, caller) {
+    if (!currentSession || currentSession.role !== caller) return;
+    editingStudentOldName = nama;
+    editingStudentCaller = caller;
+    const inputId = caller === "GURU" ? "guruCrudStudentName" : "adminCrudStudentName";
+    document.getElementById(inputId).value = nama;
+  }
+
+  async function persistStudentSave(kelas, nama, inputId) {
+    if (editingStudentOldName && editingStudentCaller === currentSession.role) {
+      const idx = usersData.findIndex(u => u.Role === "Siswa" && String(u.Kelas) === String(kelas) && u.Nama === editingStudentOldName);
+      if (idx > -1) usersData[idx].Nama = nama;
+      await postToGas({ action: "deleteUser", role: "Siswa", nama: editingStudentOldName, kelas });
+      editingStudentOldName = null;
+      editingStudentCaller = null;
+    } else {
+      usersData.push({ Role: "Siswa", Nama: nama, Kelas: kelas, Mapel: "", PIN: "" });
+    }
+    await postToGas({ action: "saveUser", data: { Role: "Siswa", Nama: nama, Kelas: kelas, Mapel: "", PIN: "" } });
+    document.getElementById(inputId).value = "";
+  }
+
+  async function deleteStudentRow(nama, kelas, caller) {
+    if (!currentSession || currentSession.role !== caller) return;
+    if (!confirm(`Hapus siswa "${nama}"?`)) return;
+    usersData = usersData.filter(u => !(u.Role === "Siswa" && u.Nama === nama && String(u.Kelas) === String(kelas)));
+    await postToGas({ action: "deleteUser", role: "Siswa", nama, kelas });
+    if (caller === "GURU") renderGuruStudentTable(); else renderAdminStudentTable();
+  }
+
+  function openSoalForm(callerRole, soalObj = null) {
+    if (!currentSession || currentSession.role !== callerRole) return;
+    const classes = callerRole === "GURU" ? getAllowedClassesForGuru(currentSession.account) : ALL_CLASSES;
+    const mapels = callerRole === "GURU" ? getAllowedMapelsForGuru(currentSession.account) : getAllAvailableMapels();
+
+    const kSel = document.getElementById("formSoalKelas");
+    const mSel = document.getElementById("formSoalMapelSelect");
+    kSel.innerHTML = classes.map(c => `<option value="${c}">Kelas ${c}</option>`).join("");
+    mSel.innerHTML = mapels.map(m => `<option value="${m}">${m}</option>`).join("");
+
+    document.getElementById("editSoalCallerRole").value = callerRole;
+    document.getElementById("soalFormModal").classList.remove("hidden");
+
+    if (soalObj) {
+      document.getElementById("soalFormHeading").textContent = "Edit Soal";
+      document.getElementById("editSoalId").value = soalObj.ID_Soal;
+      kSel.value = soalObj.Kelas;
+      mSel.value = soalObj.Mapel;
+      document.getElementById("formSoalBab").value = soalObj.Bab;
+      document.getElementById("formSoalPertanyaan").value = soalObj.Pertanyaan;
+      document.getElementById("formSoalA").value = soalObj.OpsiA;
+      document.getElementById("formSoalB").value = soalObj.OpsiB;
+      document.getElementById("formSoalC").value = soalObj.OpsiC;
+      document.getElementById("formSoalD").value = soalObj.OpsiD || "";
+      document.getElementById("formSoalKunci").value = soalObj.Kunci;
+      document.getElementById("formSoalPetunjuk").value = soalObj.Petunjuk || "";
+      document.getElementById("formSoalPembahasan").value = soalObj.Pembahasan || "";
+    } else {
+      document.getElementById("soalFormHeading").textContent = "Tambah Soal Baru";
+      document.getElementById("editSoalId").value = "";
+      ["formSoalBab", "formSoalPertanyaan", "formSoalA", "formSoalB", "formSoalC", "formSoalD", "formSoalPetunjuk", "formSoalPembahasan"]
+        .forEach(id => document.getElementById(id).value = "");
+    }
+  }
+
+  function closeSoalForm() { document.getElementById("soalFormModal").classList.add("hidden"); }
+
+  async function saveCrudSoal() {
+    const callerRole = document.getElementById("editSoalCallerRole").value;
+    if (!currentSession || currentSession.role !== callerRole) return;
+
+    const kelas = document.getElementById("formSoalKelas").value;
+    const mapel = document.getElementById("formSoalMapelSelect").value;
+    if (callerRole === "GURU") {
+      if (!getAllowedClassesForGuru(currentSession.account).includes(String(kelas)) || !getAllowedMapelsForGuru(currentSession.account).includes(mapel)) {
+        alert("Kelas atau Mapel di luar hak akses ampu Anda!");
+        return;
+      }
+    }
+
+    const id = document.getElementById("editSoalId").value || "SOAL-" + Date.now();
+    const obj = {
+      ID_Soal: id, Kelas: kelas, Mapel: mapel,
+      Bab: document.getElementById("formSoalBab").value.trim() || "Umum",
+      Pertanyaan: document.getElementById("formSoalPertanyaan").value.trim(),
+      OpsiA: document.getElementById("formSoalA").value.trim(),
+      OpsiB: document.getElementById("formSoalB").value.trim(),
+      OpsiC: document.getElementById("formSoalC").value.trim(),
+      OpsiD: document.getElementById("formSoalD").value.trim(),
+      Kunci: document.getElementById("formSoalKunci").value,
+      Petunjuk: document.getElementById("formSoalPetunjuk").value.trim(),
+      Pembahasan: document.getElementById("formSoalPembahasan").value.trim()
+    };
+    if (!obj.Pertanyaan || !obj.OpsiA || !obj.OpsiB) { alert("Lengkapi pertanyaan dan opsi."); return; }
+
+    const idx = questionBank.findIndex(q => q.ID_Soal === id);
+    if (idx > -1) questionBank[idx] = obj; else questionBank.push(obj);
+    await postToGas({ action: "saveSoal", data: obj });
+    closeSoalForm();
+    if (callerRole === "GURU") renderGuruSoalTable(); else renderAdminSoalTable();
+  }
+
+  async function deleteCrudSoal(id, callerRole) {
+    if (!currentSession || currentSession.role !== callerRole) return;
+    if (!confirm("Hapus soal ini?")) return;
+    questionBank = questionBank.filter(q => q.ID_Soal !== id);
+    await postToGas({ action: "deleteSoal", id });
+    if (callerRole === "GURU") renderGuruSoalTable(); else renderAdminSoalTable();
+  }
+
+  function renderSoalRows(tbodyId, list, callerRole) {
+    const tbody = document.getElementById(tbodyId);
+    tbody.innerHTML = "";
+    list.forEach(q => {
+      tbody.innerHTML += `<tr><td>Kelas ${q.Kelas}</td><td><strong>${q.Mapel}</strong><br/><span style="font-size:0.78rem; color:#64748b;">${q.Bab}</span></td><td>${q.Pertanyaan}</td><td><strong>${q.Kunci}</strong></td><td>
+        <button class="btn btn-outline btn-sm" onclick='openSoalForm("${callerRole}", ${JSON.stringify(q).replace(/'/g, "'")})'>✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCrudSoal('${q.ID_Soal}', '${callerRole}')">🗑️</button>
+      </td></tr>`;
+    });
+  }
+
+  function buildRaportTable(theadId, tbodyId, kelas, allowedM) {
+    const allMapels = getAllAvailableMapels();
+    const students = usersData.filter(u => u.Role === "Siswa" && String(u.Kelas) === String(kelas));
+    document.getElementById(theadId).innerHTML = `<tr><th>No</th><th>Nama Siswa</th>${allMapels.map(m => `<th>${m}</th>`).join("")}<th>Rata-Rata</th></tr>`;
+    const tbody = document.getElementById(tbodyId);
+    tbody.innerHTML = "";
+    students.forEach((s, idx) => {
+      let sum = 0, count = 0;
+      const cells = allMapels.map(m => {
+        if (!allowedM.includes(m)) return `<td style="background:#f8fafc; color:#cbd5e1;">🔒</td>`;
+        const recs = rekapNilaiData.filter(r => String(r.Kelas) === String(kelas) && r.Nama_Siswa.toLowerCase() === s.Nama.toLowerCase() && r.Mapel.trim() === m);
+        if (recs.length) {
+          const val = Number(recs[recs.length - 1].Nilai);
+          sum += val; count++;
+          return `<td><strong>${val}</strong></td>`;
+        }
+        return `<td style="color:#94a3b8;">-</td>`;
+      }).join("");
+      const avg = count ? Math.round(sum / count) : "-";
+      tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${s.Nama}</strong></td>${cells}<td style="background:#f0fdfa; font-weight:900; color:#0f766e;">${avg}</td></tr>`;
+    });
+  }
+
+  function downloadExcelTemplate() {
+    const ws = XLSX.utils.json_to_sheet([{ Kelas: "3", Mapel: "Fasholatan", Bab: "Bab 1 - Rukun Sholat", Pertanyaan: "Bacaan takbiratul ihram adalah...", OpsiA: "Allahu Akbar", OpsiB: "Subhanallah", OpsiC: "Alhamdulillah", OpsiD: "Astaghfirullah", Kunci: "A", Pembahasan: "Takbiratul ihram diawali Allahu Akbar.", Petunjuk: "Bacaan pembuka sholat." }]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "BankSoal");
+    XLSX.writeFile(wb, "Template_Soal_MI.xlsx");
+  }
+
+  function handleExcelUpload(e, callerRole) {
+    const file = e.target.files[0];
+    if (!file || currentSession?.role !== callerRole) return;
+    const reader = new FileReader();
+    reader.onload = async function(ev) {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+      const allowedK = callerRole === "GURU" ? getAllowedClassesForGuru(currentSession.account) : ALL_CLASSES;
+      const allowedM = callerRole === "GURU" ? getAllowedMapelsForGuru(currentSession.account) : getAllAvailableMapels();
+      let count = 0;
+
+      for (const r of rows) {
+        const k = String(r.Kelas).trim();
+        const m = String(r.Mapel).trim();
+        if (r.Pertanyaan && allowedK.includes(k) && allowedM.includes(m)) {
+          const obj = {
+            ID_Soal: "SOAL-" + Math.random().toString(36).substr(2, 6),
+            Kelas: k, Mapel: m, Bab: r.Bab || "Umum",
+            Pertanyaan: r.Pertanyaan, OpsiA: r.OpsiA, OpsiB: r.OpsiB, OpsiC: r.OpsiC, OpsiD: r.OpsiD || "",
+            Kunci: String(r.Kunci).toUpperCase(), Pembahasan: r.Pembahasan || "", Petunjuk: r.Petunjuk || ""
+          };
+          questionBank.push(obj);
+          await postToGas({ action: "saveSoal", data: obj });
+          count++;
+        }
+      }
+      if (callerRole === "GURU") renderGuruSoalTable(); else renderAdminSoalTable();
+      alert(`Berhasil mengimpor ${count} soal.`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function exportRekapExcel() {
+    const ws = XLSX.utils.json_to_sheet(rekapNilaiData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "RekapNilai");
+    XLSX.writeFile(wb, "Rekap_Nilai_Per_Mapel.xlsx");
+  }
+
+  function exportRaportExcel(callerRole) {
+    const targetTable = callerRole === "GURU"
+      ? document.querySelector("#guruTabRaport table")
+      : document.querySelector("#adminTabRekap table:last-of-type");
+    const wb = XLSX.utils.table_to_book(targetTable, { sheet: "RaportKelas" });
+    XLSX.writeFile(wb, "Raport_Kelas.xlsx");
+  }
+
+  loadLocalCache();
+  refreshStudentLoginUI();
+  if (GAS_WEB_APP_URL) syncFromGoogleSheets();
+  setInterval(() => { if (!currentSession) updateStudentSessionInfo(); }, 1000);
+</script>
+</body>
+</html>
