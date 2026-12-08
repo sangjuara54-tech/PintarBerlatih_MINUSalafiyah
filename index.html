@@ -111,20 +111,12 @@
 
     .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
     .role-tab {
-      padding: 13px 10px; border-radius: 14px; border: 2px solid var(--border);
-      background: #f8fafc; font-weight: 900; font-size: 0.95rem; cursor: pointer; text-align: center;
+      padding: 15px 10px; border-radius: 14px; border: 2px solid var(--border);
+      background: #f8fafc; font-weight: 900; font-size: 1rem; cursor: pointer; text-align: center;
+      transition: all 0.18s ease;
     }
-    .role-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-    .kelas-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px;
-    }
-    @media (max-width: 600px) { .kelas-grid { grid-template-columns: repeat(3, 1fr); } }
-    .kelas-btn {
-      padding: 10px 6px; border-radius: 12px; border: 2px solid var(--border);
-      background: #f8fafc; font-weight: 800; font-size: 0.9rem; cursor: pointer;
-    }
-    .kelas-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .role-tab:hover { border-color: var(--primary); }
+    .role-tab.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25); }
 
     .sub-nav {
       display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 2px solid #e2e8f0;
@@ -149,6 +141,19 @@
       font-size: 0.94rem; font-weight: 700; color: var(--text); background: #f8fafc;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .student-welcome-banner {
+      background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+      border: 2px solid #99f6e4;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
     .schedule-banner {
       padding: 12px 15px; border-radius: 12px; margin-bottom: 14px; font-size: 0.88rem;
@@ -237,74 +242,89 @@
     </div>
   </header>
 
-  <!-- VIEW 0: PORTAL LOGIN -->
+  <!-- VIEW 0: PORTAL LOGIN TERPADU (SISWA, GURU, ADMIN) -->
   <section id="viewLogin" class="card">
+    <div style="text-align:center; margin-bottom:14px;">
+      <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">Pilih Peran & Masuk ke Dashboard</h2>
+      <p style="font-size:0.86rem; color:var(--muted); font-weight:700;">Klik peran Anda di bawah ini untuk membuka formulir login</p>
+    </div>
+
     <div class="role-tabs">
-      <button type="button" class="role-tab active" id="tabLoginSiswa" onclick="switchLoginRoleTab('Siswa')">👨‍🎓 Dashboard Siswa</button>
-      <button type="button" class="role-tab" id="tabLoginGuru" onclick="switchLoginRoleTab('Guru')">👩‍🏫 Dashboard Guru</button>
-      <button type="button" class="role-tab" id="tabLoginAdmin" onclick="switchLoginRoleTab('Admin')">🛡️ Dashboard Admin</button>
+      <button type="button" class="role-tab active" id="tabLoginSiswa" onclick="switchLoginRoleTab('Siswa')">👨‍🎓 Siswa</button>
+      <button type="button" class="role-tab" id="tabLoginGuru" onclick="switchLoginRoleTab('Guru')">👩‍🏫 Guru</button>
+      <button type="button" class="role-tab" id="tabLoginAdmin" onclick="switchLoginRoleTab('Admin')">🛡️ Admin</button>
     </div>
 
-    <!-- PANEL MASUK SISWA -->
-    <div id="loginPanelSiswa">
-      <h3 style="font-size:0.98rem; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">1. Pilih Kelas Terlebih Dahulu (1 – 6)</h3>
-      <div class="kelas-grid" id="studentKelasGrid">
-        <button type="button" class="kelas-btn active" data-kelas="1" onclick="onStudentKelasPicked('1')">Kelas 1</button>
-        <button type="button" class="kelas-btn" data-kelas="2" onclick="onStudentKelasPicked('2')">Kelas 2</button>
-        <button type="button" class="kelas-btn" data-kelas="3" onclick="onStudentKelasPicked('3')">Kelas 3</button>
-        <button type="button" class="kelas-btn" data-kelas="4" onclick="onStudentKelasPicked('4')">Kelas 4</button>
-        <button type="button" class="kelas-btn" data-kelas="5" onclick="onStudentKelasPicked('5')">Kelas 5</button>
-        <button type="button" class="kelas-btn" data-kelas="6" onclick="onStudentKelasPicked('6')">Kelas 6</button>
+    <form onsubmit="handleUnifiedLogin(event)" style="max-width:460px; margin:10px auto;">
+      <h3 id="loginFormTitle" style="font-size:1.1rem; font-weight:900; color:var(--primary-dark); margin-bottom:12px;">
+        🔑 Login Masuk Dashboard Siswa
+      </h3>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="loginUsernameInput">Username (Minimal 4 Huruf Urut dari Nama Anda)</label>
+        <input type="text" id="loginUsernameInput" placeholder="Ketik min. 4 huruf berurutan dari nama..." autocomplete="off" oninput="resetDisambiguation()" required />
+        <small style="display:block; margin-top:5px; font-size:0.78rem; color:var(--muted); font-weight:700;">
+          Contoh: Nama <strong>Ahmad Zaki Pratama</strong> bisa ketik <code>ahma</code> atau <code>zaki</code>
+        </small>
       </div>
 
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="selectStudentName">2. Pilih Nama Siswa (Kelas <span id="lblStudentKelas">1</span>)</label>
-          <select id="selectStudentName"></select>
-        </div>
-        <div class="form-group">
-          <label for="selectStudentMode">3. Jenis Evaluasi</label>
-          <select id="selectStudentMode" onchange="onStudentModeChanged()">
-            <option value="LATIHAN">Latihan per Bab / Mapel</option>
-            <option value="SUMATIF">Asesmen Akhir Sumatif (Lintas Bab)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="selectStudentMapel">4. Pilih Mata Pelajaran</label>
-          <select id="selectStudentMapel" onchange="onStudentMapelChanged()"></select>
-        </div>
-        <div class="form-group" id="groupStudentBab">
-          <label for="selectStudentBab">5. Pilih Bab Materi</label>
-          <select id="selectStudentBab" onchange="updateStudentSessionInfo()"></select>
-        </div>
+      <!-- Muncul otomatis jika ada lebih dari 1 user dengan potongan 4 huruf yang sama -->
+      <div class="form-group hidden" id="disambiguateGroup" style="margin-bottom:12px; background:#fef9c3; padding:10px; border-radius:12px; border:2px solid #fde047;">
+        <label for="disambiguateSelect" style="color:#854d0e;">Ditemukan Beberapa Nama Mirip, Pilih Nama Anda:</label>
+        <select id="disambiguateSelect"></select>
       </div>
 
-      <div id="scheduleBanner" class="schedule-banner schedule-open">
-        <div>
-          <div id="scheduleStatusTitle">🟢 Status Akses Mapel: Terbuka</div>
-          <div id="scheduleStatusDetail" style="font-size:0.82rem;">Durasi: 30 Menit • Jumlah Soal Diujikan: 20 Soal (Acak)</div>
-        </div>
-        <div id="liveClockBadge" style="font-size:0.82rem; background:rgba(255,255,255,0.8); padding:5px 10px; border-radius:8px;">🕒 -</div>
+      <!-- PIN hanya tampil untuk Guru dan Admin -->
+      <div class="form-group hidden" id="loginPinGroup" style="margin-bottom:16px;">
+        <label for="loginPinInput">PIN Akses (<span id="lblPinRole">Guru</span>)</label>
+        <input type="password" id="loginPinInput" placeholder="Masukkan PIN akses..." />
       </div>
 
-      <button id="btnStartStudentQuiz" class="btn btn-primary btn-lg" onclick="startStudentSession()">🚀 Mulai Mengerjakan Soal</button>
+      <button type="submit" class="btn btn-primary btn-lg" id="btnSubmitLogin">🔓 Masuk ke Dashboard Siswa</button>
+    </form>
+  </section>
+
+  <!-- VIEW 0B: DASHBOARD SISWA (PILIH JENIS EVALUASI, MAPEL, BAB & MULAI) -->
+  <section id="viewStudentDashboard" class="card hidden">
+    <div class="student-welcome-banner">
+      <div>
+        <div style="font-size:0.8rem; font-weight:800; color:var(--primary-dark); text-transform:uppercase;">Selamat Belajar,</div>
+        <h2 id="stuDashName" style="font-size:1.25rem; font-weight:900; color:#0f172a;">Nama Siswa</h2>
+      </div>
+      <span class="badge" id="stuDashClassBadge" style="font-size:0.95rem; padding:6px 14px; background:var(--primary); color:white;">Kelas 1</span>
     </div>
 
-    <!-- PANEL MASUK GURU / ADMIN -->
-    <div id="loginPanelStaff" class="hidden">
-      <div style="max-width:460px; margin:10px auto;">
-        <h3 id="staffLoginTitle" style="font-size:1.1rem; font-weight:900; color:var(--primary-dark); margin-bottom:12px;">Masuk Dashboard Guru</h3>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label for="staffNameSelect">Pilih Akun</label>
-          <select id="staffNameSelect"></select>
-        </div>
-        <div class="form-group" style="margin-bottom:16px;">
-          <label for="staffPinInput">PIN Akses</label>
-          <input type="password" id="staffPinInput" placeholder="Masukkan PIN..." />
-        </div>
-        <button class="btn btn-primary btn-lg" onclick="loginStaffAccount()">🔓 Buka Dashboard</button>
+    <h3 style="font-size:1.05rem; font-weight:900; color:var(--primary-dark); margin-bottom:12px;">
+      📋 Pilih Paket Soal yang Akan Dikerjakan
+    </h3>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="selectStudentMode">1. Jenis Evaluasi</label>
+        <select id="selectStudentMode" onchange="onStudentModeChanged()">
+          <option value="LATIHAN">Latihan per Bab / Mapel</option>
+          <option value="SUMATIF">Asesmen Akhir Sumatif (Lintas Bab)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="selectStudentMapel">2. Pilih Mata Pelajaran</label>
+        <select id="selectStudentMapel" onchange="onStudentMapelChanged()"></select>
+      </div>
+      <div class="form-group" id="groupStudentBab">
+        <label for="selectStudentBab">3. Pilih Bab Materi</label>
+        <select id="selectStudentBab" onchange="updateStudentSessionInfo()"></select>
       </div>
     </div>
+
+    <div id="scheduleBanner" class="schedule-banner schedule-open">
+      <div>
+        <div id="scheduleStatusTitle">🟢 Status Akses Mapel: Terbuka</div>
+        <div id="scheduleStatusDetail" style="font-size:0.82rem;">Durasi: 30 Menit • Jumlah Soal Diujikan: 20 Soal (Acak)</div>
+      </div>
+      <div id="liveClockBadge" style="font-size:0.82rem; background:rgba(255,255,255,0.8); padding:5px 10px; border-radius:8px;">🕒 -</div>
+    </div>
+
+    <button id="btnStartStudentQuiz" class="btn btn-primary btn-lg" onclick="startStudentSession()">🚀 Mulai Mengerjakan Soal</button>
   </section>
 
   <!-- VIEW 1: AREA PENGERJAAN SOAL SISWA -->
@@ -317,7 +337,7 @@
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <div class="timer-badge" id="timerDisplay">⏱️ 30:00</div>
-        <button class="btn btn-outline btn-sm" onclick="confirmExitQuiz()">✖ Keluar</button>
+        <button class="btn btn-outline btn-sm" onclick="confirmExitQuiz()">✖ Kembali ke Menu</button>
       </div>
     </div>
 
@@ -370,11 +390,12 @@
 
     <div class="form-grid no-print" style="margin-top:18px;">
       <button class="btn btn-secondary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
-      <button class="btn btn-primary" onclick="logoutSession()">🏠 Selesai & Kembali</button>
+      <button class="btn btn-accent" onclick="backToStudentDashboard()">📚 Kerjakan Mapel / Bab Lain</button>
+      <button class="btn btn-primary" onclick="logoutSession()">🚪 Keluar Akun</button>
     </div>
   </section>
 
-  <!-- VIEW 3A: DASHBOARD GURU (HANYA FITUR GURU, TANPA FITUR ADMIN) -->
+  <!-- VIEW 3A: DASHBOARD GURU -->
   <section id="viewGuruDashboard" class="card hidden">
     <div style="margin-bottom:14px;">
       <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">👩‍🏫 Dashboard Guru</h2>
@@ -457,7 +478,7 @@
     </div>
   </section>
 
-  <!-- VIEW 3B: DASHBOARD ADMIN (KHUSUS ADMIN) -->
+  <!-- VIEW 3B: DASHBOARD ADMIN -->
   <section id="viewAdminDashboard" class="card hidden">
     <div style="margin-bottom:14px;">
       <h2 style="font-size:1.25rem; font-weight:900; color:var(--primary-dark);">🛡️ Dashboard Admin</h2>
@@ -700,7 +721,6 @@
   let mapelConfig = {};
   let sumatifConfig = {};
 
-  let selectedStudentKelas = "1";
   let currentQuizList = [];
   let currentIndex = 0;
   let studentAnswers = {};
@@ -743,11 +763,10 @@
   }
 
   function refreshActiveViewAfterSync() {
-    if (!currentSession) {
-      refreshStudentLoginUI();
-      return;
-    }
-    if (currentSession.role === "Guru") {
+    if (!currentSession) return;
+    if (currentSession.role === "Siswa") {
+      onStudentModeChanged();
+    } else if (currentSession.role === "Guru") {
       renderGuruStudentTable();
       renderGuruSoalTable();
       renderGuruRekapTable();
@@ -830,65 +849,162 @@
   }
 
   function hideAllViews() {
-    ["viewLogin", "viewQuiz", "viewResult", "viewGuruDashboard", "viewAdminDashboard", "soalFormModal"]
+    ["viewLogin", "viewStudentDashboard", "viewQuiz", "viewResult", "viewGuruDashboard", "viewAdminDashboard", "soalFormModal"]
       .forEach(id => document.getElementById(id).classList.add("hidden"));
   }
 
-  // PORTAL LOGIN
+  // ==========================================================
+  // PORTAL LOGIN TERPADU (MINIMAL 4 HURUF BERURUTAN DARI NAMA)
+  // ==========================================================
   function switchLoginRoleTab(role) {
     activeLoginRoleTab = role;
     document.querySelectorAll(".role-tab").forEach(t => t.classList.remove("active"));
     document.getElementById("tabLogin" + role).classList.add("active");
 
+    document.getElementById("loginFormTitle").textContent = `🔑 Login Masuk Dashboard ${role}`;
+    document.getElementById("btnSubmitLogin").textContent = `🔓 Masuk ke Dashboard ${role}`;
+    document.getElementById("loginUsernameInput").value = "";
+    document.getElementById("loginPinInput").value = "";
+    resetDisambiguation();
+
     if (role === "Siswa") {
-      document.getElementById("loginPanelSiswa").classList.remove("hidden");
-      document.getElementById("loginPanelStaff").classList.add("hidden");
-      refreshStudentLoginUI();
+      document.getElementById("loginPinGroup").classList.add("hidden");
     } else {
-      document.getElementById("loginPanelSiswa").classList.add("hidden");
-      document.getElementById("loginPanelStaff").classList.remove("hidden");
-      document.getElementById("staffLoginTitle").textContent = `Masuk Dashboard ${role}`;
-      const sel = document.getElementById("staffNameSelect");
-      sel.innerHTML = "";
-      usersData.filter(u => u.Role === role).forEach(u => {
-        const opt = document.createElement("option");
-        opt.value = u.Nama;
-        opt.textContent = role === "Guru" ? `${u.Nama} (Kelas: ${u.Kelas} • Mapel: ${u.Mapel || "ALL"})` : u.Nama;
-        sel.appendChild(opt);
-      });
+      document.getElementById("loginPinGroup").classList.remove("hidden");
+      document.getElementById("lblPinRole").textContent = role;
     }
   }
 
-  function onStudentKelasPicked(kelas) {
-    selectedStudentKelas = String(kelas);
-    document.querySelectorAll("#studentKelasGrid .kelas-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.kelas === selectedStudentKelas);
-    });
-    document.getElementById("lblStudentKelas").textContent = selectedStudentKelas;
+  function resetDisambiguation() {
+    document.getElementById("disambiguateGroup").classList.add("hidden");
+    document.getElementById("disambiguateSelect").innerHTML = "";
+  }
 
-    const selName = document.getElementById("selectStudentName");
-    const classStudents = usersData.filter(u => u.Role === "Siswa" && String(u.Kelas).trim() === selectedStudentKelas);
-    selName.innerHTML = `<option value="">-- Pilih Nama Siswa Kelas ${selectedStudentKelas} (${classStudents.length}) --</option>`;
-    classStudents.forEach(s => {
-      const opt = document.createElement("option");
-      opt.value = s.Nama;
-      opt.textContent = s.Nama;
-      selName.appendChild(opt);
-    });
+  function handleUnifiedLogin(e) {
+    e.preventDefault();
+    const rawInput = document.getElementById("loginUsernameInput").value.trim().toLowerCase();
+
+    if (rawInput.length < 4) {
+      alert("Username harus diisi minimal 4 huruf berurutan yang ada pada nama Anda!");
+      return;
+    }
+
+    const roleAccounts = usersData.filter(u => String(u.Role).trim().toLowerCase() === activeLoginRoleTab.toLowerCase());
+    const matches = roleAccounts.filter(u => String(u.Nama).toLowerCase().includes(rawInput));
+
+    if (matches.length === 0) {
+      alert(`Nama dengan urutan huruf "${rawInput}" tidak ditemukan pada daftar akun ${activeLoginRoleTab}. Pastikan penulisan benar atau klik 'Sinkron Data'.`);
+      return;
+    }
+
+    let selectedAccount = null;
+
+    if (matches.length === 1) {
+      selectedAccount = matches[0];
+    } else {
+      const disGroup = document.getElementById("disambiguateGroup");
+      const disSel = document.getElementById("disambiguateSelect");
+
+      if (disGroup.classList.contains("hidden")) {
+        disGroup.classList.remove("hidden");
+        disSel.innerHTML = "";
+        matches.forEach((m, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = m.Role === "Siswa" ? `${m.Nama} (Kelas ${m.Kelas})` : `${m.Nama} (${m.Role})`;
+          disSel.appendChild(opt);
+        });
+        alert(`Ditemukan ${matches.length} akun dengan urutan huruf "${rawInput}". Silakan pilih nama lengkap Anda pada kotak kuning, lalu klik Masuk kembali.`);
+        return;
+      } else {
+        const chosenIdx = parseInt(disSel.value, 10) || 0;
+        selectedAccount = matches[chosenIdx];
+      }
+    }
+
+    // Validasi PIN untuk Guru & Admin
+    if (activeLoginRoleTab === "Guru" || activeLoginRoleTab === "Admin") {
+      const pinInput = document.getElementById("loginPinInput").value.trim();
+      if (!pinInput || String(selectedAccount.PIN).trim() !== pinInput) {
+        alert("PIN Akses tidak sesuai! Silakan periksa kembali PIN Anda.");
+        return;
+      }
+    }
+
+    // Login Sukses -> Arahkan ke Dashboard Sesuai Peran
+    currentSession = { role: selectedAccount.Role, account: selectedAccount };
+    document.getElementById("loginUsernameInput").value = "";
+    document.getElementById("loginPinInput").value = "";
+    resetDisambiguation();
+    hideAllViews();
+    document.getElementById("btnLogout").classList.remove("hidden");
+
+    if (selectedAccount.Role === "Siswa") {
+      openStudentDashboard(selectedAccount);
+    } else if (selectedAccount.Role === "Guru") {
+      setRoleBadge(`👩‍🏫 Dashboard Guru`);
+      document.getElementById("viewGuruDashboard").classList.remove("hidden");
+      const allowedK = getAllowedClassesForGuru(selectedAccount);
+      const allowedM = getAllowedMapelsForGuru(selectedAccount);
+      document.getElementById("guruUserSubtitle").textContent =
+        `${selectedAccount.Nama} • Kelas Ampuan: ${allowedK.join(", ")} • Mapel Ampuan: ${allowedM.join(", ")}`;
+      setupGuruControls(allowedK, allowedM);
+      switchGuruTab("siswa");
+    } else if (selectedAccount.Role === "Admin") {
+      setRoleBadge(`🛡️ Dashboard Admin`);
+      document.getElementById("viewAdminDashboard").classList.remove("hidden");
+      document.getElementById("adminUserSubtitle").textContent = `${selectedAccount.Nama} • Akses Penuh Sistem & Pengaturan`;
+      setupAdminControls();
+      switchAdminTab("mapel");
+    }
+  }
+
+  function logoutSession() {
+    clearInterval(timerInterval);
+    currentSession = null;
+    hideAllViews();
+    document.getElementById("btnLogout").classList.add("hidden");
+    document.getElementById("viewLogin").classList.remove("hidden");
+    setRoleBadge("Portal Masuk");
+    switchLoginRoleTab(activeLoginRoleTab);
+  }
+
+  // ==========================================================
+  // DASHBOARD SISWA (PILIH JENIS EVALUASI, MAPEL, BAB & MULAI)
+  // ==========================================================
+  function openStudentDashboard(studentAccount) {
+    hideAllViews();
+    document.getElementById("viewStudentDashboard").classList.remove("hidden");
+    document.getElementById("btnLogout").classList.remove("hidden");
+    setRoleBadge(`👨‍🎓 Siswa: ${studentAccount.Nama} (Kelas ${studentAccount.Kelas})`);
+
+    document.getElementById("stuDashName").textContent = studentAccount.Nama;
+    document.getElementById("stuDashClassBadge").textContent = `Kelas ${studentAccount.Kelas}`;
+    document.getElementById("selectStudentMode").value = "LATIHAN";
     onStudentModeChanged();
   }
 
+  function backToStudentDashboard() {
+    if (!currentSession || currentSession.role !== "Siswa") {
+      logoutSession();
+      return;
+    }
+    openStudentDashboard(currentSession.account);
+  }
+
   function onStudentModeChanged() {
+    if (!currentSession || currentSession.role !== "Siswa") return;
+    const kelas = String(currentSession.account.Kelas).trim();
     const mode = document.getElementById("selectStudentMode").value;
     const babGroup = document.getElementById("groupStudentBab");
     const selMapel = document.getElementById("selectStudentMapel");
 
     if (mode === "SUMATIF") {
       babGroup.classList.add("hidden");
-      const packets = Object.values(sumatifConfig).filter(p => String(p.kelas) === selectedStudentKelas && p.babs?.length > 0);
+      const packets = Object.values(sumatifConfig).filter(p => String(p.kelas) === kelas && p.babs?.length > 0);
       selMapel.innerHTML = "";
       if (packets.length === 0) {
-        selMapel.innerHTML = `<option value="">(Belum ada paket sumatif Kelas ${selectedStudentKelas})</option>`;
+        selMapel.innerHTML = `<option value="">(Belum ada paket sumatif Kelas ${kelas})</option>`;
       } else {
         packets.forEach(p => {
           const opt = document.createElement("option");
@@ -900,10 +1016,10 @@
       updateStudentSessionInfo();
     } else {
       babGroup.classList.remove("hidden");
-      const mapels = [...new Set(questionBank.filter(q => String(q.Kelas).trim() === selectedStudentKelas).map(q => q.Mapel.trim()))];
+      const mapels = [...new Set(questionBank.filter(q => String(q.Kelas).trim() === kelas).map(q => q.Mapel.trim()))];
       selMapel.innerHTML = "";
       if (mapels.length === 0) {
-        selMapel.innerHTML = `<option value="">(Belum ada soal Kelas ${selectedStudentKelas})</option>`;
+        selMapel.innerHTML = `<option value="">(Belum ada soal untuk Kelas ${kelas})</option>`;
       } else {
         mapels.forEach(m => {
           const opt = document.createElement("option");
@@ -917,15 +1033,17 @@
   }
 
   function onStudentMapelChanged() {
+    if (!currentSession || currentSession.role !== "Siswa") return;
     if (document.getElementById("selectStudentMode").value === "SUMATIF") {
       updateStudentSessionInfo();
       return;
     }
+    const kelas = String(currentSession.account.Kelas).trim();
     const mapel = document.getElementById("selectStudentMapel").value;
     const selBab = document.getElementById("selectStudentBab");
     const babs = [...new Set(
       questionBank
-        .filter(q => String(q.Kelas).trim() === selectedStudentKelas && q.Mapel.trim() === mapel)
+        .filter(q => String(q.Kelas).trim() === kelas && q.Mapel.trim() === mapel)
         .map(q => q.Bab.trim())
     )];
     selBab.innerHTML = "";
@@ -940,16 +1058,18 @@
   }
 
   function getActiveEvaluationSpec() {
+    if (!currentSession || currentSession.role !== "Siswa") return null;
+    const kelas = String(currentSession.account.Kelas).trim();
     const mode = document.getElementById("selectStudentMode").value;
     const mapel = document.getElementById("selectStudentMapel").value;
     if (!mapel) return null;
 
     if (mode === "SUMATIF") {
-      const pkt = sumatifConfig[`${selectedStudentKelas}::${mapel}`];
+      const pkt = sumatifConfig[`${kelas}::${mapel}`];
       if (!pkt) return null;
       return {
-        mode: "SUMATIF", kelas: selectedStudentKelas, mapel, labelBab: `Sumatif (${pkt.babs.join(", ")})`,
-        pool: questionBank.filter(q => String(q.Kelas).trim() === selectedStudentKelas && q.Mapel.trim() === mapel && pkt.babs.includes(q.Bab.trim())),
+        mode: "SUMATIF", kelas, mapel, labelBab: `Sumatif (${pkt.babs.join(", ")})`,
+        pool: questionBank.filter(q => String(q.Kelas).trim() === kelas && q.Mapel.trim() === mapel && pkt.babs.includes(q.Bab.trim())),
         durationMinutes: Number(pkt.durationMinutes) || 45, questionCount: Number(pkt.questionCount) || 20,
         restrictTime: !!pkt.restrictTime, startTime: pkt.startTime || "", endTime: pkt.endTime || ""
       };
@@ -957,8 +1077,8 @@
       const bab = document.getElementById("selectStudentBab").value;
       const mCfg = getMapelCfg(mapel);
       return {
-        mode: "LATIHAN", kelas: selectedStudentKelas, mapel, labelBab: bab === "ALL" ? "Semua Bab" : bab,
-        pool: questionBank.filter(q => String(q.Kelas).trim() === selectedStudentKelas && q.Mapel.trim() === mapel && (bab === "ALL" || !bab || q.Bab.trim() === bab)),
+        mode: "LATIHAN", kelas, mapel, labelBab: bab === "ALL" ? "Semua Bab" : bab,
+        pool: questionBank.filter(q => String(q.Kelas).trim() === kelas && q.Mapel.trim() === mapel && (bab === "ALL" || !bab || q.Bab.trim() === bab)),
         durationMinutes: Number(mCfg.durationMinutes) || 30, questionCount: Number(mCfg.questionCount) || 20,
         restrictTime: !!mCfg.restrictTime, startTime: mCfg.startTime || "", endTime: mCfg.endTime || ""
       };
@@ -979,7 +1099,7 @@
     if (!spec) {
       banner.className = "schedule-banner schedule-locked";
       title.textContent = "⚪ Belum Ada Paket / Mapel Tersedia";
-      detail.textContent = "Silakan pilih kelas atau mapel lain.";
+      detail.textContent = "Silakan pilih jenis evaluasi atau mata pelajaran lain.";
       btn.disabled = true;
       return false;
     }
@@ -1012,15 +1132,12 @@
     return spec.pool.length > 0;
   }
 
-  function refreshStudentLoginUI() {
-    onStudentKelasPicked(selectedStudentKelas);
-  }
-
-  // SESI SISWA
+  // ==========================================================
+  // SESI PENGERJAAN SOAL SISWA
+  // ==========================================================
   function startStudentSession() {
+    if (!currentSession || currentSession.role !== "Siswa") return;
     if (!updateStudentSessionInfo()) { alert("Soal belum dapat diakses atau tidak tersedia."); return; }
-    const nama = document.getElementById("selectStudentName").value;
-    if (!nama) { alert(`Silakan pilih Nama Siswa Kelas ${selectedStudentKelas} terlebih dahulu!`); return; }
 
     const spec = getActiveEvaluationSpec();
     const shuffledPool = shuffleArray(spec.pool).slice(0, spec.questionCount);
@@ -1041,14 +1158,13 @@
       return newObj;
     });
 
-    currentSession = { role: "Siswa", account: { nama, kelas: spec.kelas, mapel: spec.mapel, labelBab: spec.labelBab } };
+    currentSession.activeEval = { mapel: spec.mapel, labelBab: spec.labelBab };
     currentIndex = 0;
     studentAnswers = {}; studentDoubt = {}; lockedAnswers = {}; keyRevealed = {};
 
     hideAllViews();
     document.getElementById("viewQuiz").classList.remove("hidden");
     document.getElementById("btnLogout").classList.remove("hidden");
-    setRoleBadge(`👨‍🎓 Siswa: ${nama} (Kelas ${spec.kelas})`);
 
     startQuizTimer(spec.durationMinutes);
     renderQuizView();
@@ -1160,7 +1276,12 @@
     if (currentIndex < currentQuizList.length - 1) { currentIndex++; renderQuizView(); }
     else if (confirm("Selesai mengerjakan seluruh soal dan kirim nilai?")) finishStudentSession();
   }
-  function confirmExitQuiz() { if (confirm("Keluar dari pengerjaan soal?")) logoutSession(); }
+  function confirmExitQuiz() {
+    if (confirm("Kembali ke menu pemilihan mapel/bab? Progres soal saat ini tidak disimpan.")) {
+      clearInterval(timerInterval);
+      backToStudentDashboard();
+    }
+  }
 
   async function finishStudentSession() {
     clearInterval(timerInterval);
@@ -1169,6 +1290,7 @@
     document.getElementById("btnLogout").classList.remove("hidden");
 
     const stu = currentSession.account;
+    const ev = currentSession.activeEval;
     let benar = 0;
     const tbody = document.getElementById("reviewTableBody");
     tbody.innerHTML = "";
@@ -1184,12 +1306,12 @@
     const nilai = Math.round((benar / currentQuizList.length) * 100);
     const sisaStr = `${Math.floor(remainingSeconds / 60)}m ${remainingSeconds % 60}d`;
     document.getElementById("finalScore").textContent = nilai;
-    document.getElementById("resultGreeting").textContent = `Selamat, ${stu.nama}!`;
-    document.getElementById("resultSummary").textContent = `Kelas ${stu.kelas} • ${stu.mapel} (${benar}/${currentQuizList.length} benar)`;
+    document.getElementById("resultGreeting").textContent = `Selamat, ${stu.Nama}!`;
+    document.getElementById("resultSummary").textContent = `Kelas ${stu.Kelas} • ${ev.mapel} (${benar}/${currentQuizList.length} benar)`;
 
     rekapNilaiData.push({
       Timestamp: new Date().toLocaleString("id-ID"),
-      Kelas: stu.kelas, Nama_Siswa: stu.nama, Mapel: stu.mapel, Bab: stu.labelBab,
+      Kelas: stu.Kelas, Nama_Siswa: stu.Nama, Mapel: ev.mapel, Bab: ev.labelBab,
       Benar: benar, Total_Soal: currentQuizList.length, Nilai: nilai, Sisa_Waktu: sisaStr
     });
 
@@ -1197,56 +1319,14 @@
     statusEl.textContent = "⏳ Mengirim nilai ke Google Sheets...";
     const res = await postToGas({
       action: "submitScore",
-      data: { kelas: stu.kelas, nama: stu.nama, mapel: stu.mapel, bab: stu.labelBab, benar, total: currentQuizList.length, nilai, sisaWaktu: sisaStr }
+      data: { kelas: stu.Kelas, nama: stu.Nama, mapel: ev.mapel, bab: ev.labelBab, benar, total: currentQuizList.length, nilai, sisaWaktu: sisaStr }
     });
     statusEl.textContent = res.status === "success" ? "✅ Nilai tersimpan ke Google Sheets!" : "✅ Nilai tersimpan di perangkat.";
   }
 
-  // LOGIN & DASHBOARD TERPISAH GURU vs ADMIN
-  function loginStaffAccount() {
-    const nama = document.getElementById("staffNameSelect").value;
-    const pin = document.getElementById("staffPinInput").value.trim();
-    const account = usersData.find(u => u.Role === activeLoginRoleTab && u.Nama === nama);
-
-    if (!account || String(account.PIN) !== pin) {
-      alert("PIN tidak sesuai!");
-      return;
-    }
-
-    currentSession = { role: account.Role, account };
-    document.getElementById("staffPinInput").value = "";
-    hideAllViews();
-    document.getElementById("btnLogout").classList.remove("hidden");
-
-    if (account.Role === "Guru") {
-      setRoleBadge(`👩‍🏫 Dashboard Guru`);
-      document.getElementById("viewGuruDashboard").classList.remove("hidden");
-      const allowedK = getAllowedClassesForGuru(account);
-      const allowedM = getAllowedMapelsForGuru(account);
-      document.getElementById("guruUserSubtitle").textContent =
-        `${account.Nama} • Kelas Ampuan: ${allowedK.join(", ")} • Mapel Ampuan: ${allowedM.join(", ")}`;
-      setupGuruControls(allowedK, allowedM);
-      switchGuruTab("siswa");
-    } else if (account.Role === "Admin") {
-      setRoleBadge(`🛡️ Dashboard Admin`);
-      document.getElementById("viewAdminDashboard").classList.remove("hidden");
-      document.getElementById("adminUserSubtitle").textContent = `${account.Nama} • Akses Penuh Sistem & Pengaturan`;
-      setupAdminControls();
-      switchAdminTab("mapel");
-    }
-  }
-
-  function logoutSession() {
-    clearInterval(timerInterval);
-    currentSession = null;
-    hideAllViews();
-    document.getElementById("btnLogout").classList.add("hidden");
-    document.getElementById("viewLogin").classList.remove("hidden");
-    setRoleBadge("Portal Masuk");
-    refreshStudentLoginUI();
-  }
-
+  // ==========================================================
   // GURU CONTROLS
+  // ==========================================================
   function setupGuruControls(allowedK, allowedM) {
     const fill = (id, arr, prefix = "", all = false) => {
       const el = document.getElementById(id);
@@ -1348,7 +1428,9 @@
     buildRaportTable("guruRaportThead", "guruRaportTableBody", kelas, allowedM);
   }
 
+  // ==========================================================
   // ADMIN CONTROLS
+  // ==========================================================
   function setupAdminControls() {
     if (!currentSession || currentSession.role !== "Admin") return;
     const allMapels = getAllAvailableMapels();
@@ -1571,7 +1653,9 @@
     alert("URL Google Sheets berhasil disimpan!");
   }
 
+  // ==========================================================
   // SHARED HELPERS FOR GURU & ADMIN TABLES / MODALS
+  // ==========================================================
   function editStudentRow(nama, caller) {
     if (!currentSession || currentSession.role !== caller) return;
     editingStudentOldName = nama;
@@ -1771,9 +1855,13 @@
   }
 
   loadLocalCache();
-  refreshStudentLoginUI();
+  switchLoginRoleTab("Siswa");
   if (GAS_WEB_APP_URL) syncFromGoogleSheets();
-  setInterval(() => { if (!currentSession) updateStudentSessionInfo(); }, 1000);
+  setInterval(() => {
+    if (currentSession && currentSession.role === "Siswa" && !document.getElementById("viewStudentDashboard").classList.contains("hidden")) {
+      updateStudentSessionInfo();
+    }
+  }, 1000);
 </script>
 </body>
 </html>
